@@ -14,7 +14,177 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      announcements: {
+        Row: {
+          author: string
+          body: string
+          category: string
+          created_at: string
+          id: string
+          pinned: boolean
+          title: string
+        }
+        Insert: {
+          author?: string
+          body: string
+          category?: string
+          created_at?: string
+          id?: string
+          pinned?: boolean
+          title: string
+        }
+        Update: {
+          author?: string
+          body?: string
+          category?: string
+          created_at?: string
+          id?: string
+          pinned?: boolean
+          title?: string
+        }
+        Relationships: []
+      }
+      buildings: {
+        Row: {
+          category: string
+          code: string | null
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          x: number
+          y: number
+        }
+        Insert: {
+          category?: string
+          code?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          x: number
+          y: number
+        }
+        Update: {
+          category?: string
+          code?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          x?: number
+          y?: number
+        }
+        Relationships: []
+      }
+      events: {
+        Row: {
+          category: string
+          created_at: string
+          description: string | null
+          ends_at: string | null
+          id: string
+          location: string | null
+          starts_at: string
+          title: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          ends_at?: string | null
+          id?: string
+          location?: string | null
+          starts_at: string
+          title: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          ends_at?: string | null
+          id?: string
+          location?: string | null
+          starts_at?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      lost_found_items: {
+        Row: {
+          contact: string
+          created_at: string
+          description: string | null
+          id: string
+          image_url: string | null
+          kind: string
+          location: string | null
+          resolved: boolean
+          title: string
+        }
+        Insert: {
+          contact: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          kind: string
+          location?: string | null
+          resolved?: boolean
+          title: string
+        }
+        Update: {
+          contact?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          kind?: string
+          location?: string | null
+          resolved?: boolean
+          title?: string
+        }
+        Relationships: []
+      }
+      src_members: {
+        Row: {
+          bio: string | null
+          created_at: string
+          email: string | null
+          id: string
+          name: string
+          phone: string | null
+          photo_url: string | null
+          portfolio: string | null
+          role: string
+          sort_order: number
+        }
+        Insert: {
+          bio?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          name: string
+          phone?: string | null
+          photo_url?: string | null
+          portfolio?: string | null
+          role: string
+          sort_order?: number
+        }
+        Update: {
+          bio?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          name?: string
+          phone?: string | null
+          photo_url?: string | null
+          portfolio?: string | null
+          role?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
