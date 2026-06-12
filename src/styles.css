@@ -148,3 +148,104 @@
     color: var(--color-foreground);
   }
 }
+
+/* ---------------------------------------------------------------
+ * TEMP: Hide Lovable badge while the publish-setting propagation
+ * catches up. Remove this entire block once the badge is gone
+ * site-wide (typically within an hour or two of toggling it off
+ * in project settings).
+ * --------------------------------------------------------------- */
+#lovable-badge,
+a#lovable-badge,
+a[href^="https://lovable.dev/projects/"],
+#container #lovable-badge {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+/* END TEMP badge hide */
+
+/* Markdown rendering for /prod-ready Spec tab */
+.prose-doc {
+  color: var(--foreground);
+  font-size: 0.95rem;
+  line-height: 1.65;
+  word-wrap: break-word;
+}
+.prose-doc h1,
+.prose-doc h2,
+.prose-doc h3,
+.prose-doc h4 {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--foreground);
+  margin-top: 1.75em;
+  margin-bottom: 0.6em;
+  line-height: 1.25;
+}
+.prose-doc h1 { font-size: 1.75rem; margin-top: 0; }
+.prose-doc h2 {
+  font-size: 1.35rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--border);
+}
+.prose-doc h3 { font-size: 1.1rem; }
+.prose-doc p { margin: 0.75em 0; }
+.prose-doc ul, .prose-doc ol { margin: 0.75em 0; padding-left: 1.4em; }
+.prose-doc li { margin: 0.3em 0; }
+.prose-doc li::marker { color: var(--muted-foreground); }
+.prose-doc strong { color: var(--foreground); font-weight: 600; }
+.prose-doc a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
+.prose-doc hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 2em 0;
+}
+.prose-doc code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: var(--muted);
+  padding: 0.12em 0.4em;
+  border-radius: 0.35em;
+  font-size: 0.85em;
+}
+.prose-doc pre {
+  background: oklch(0.22 0.04 160);
+  color: oklch(0.95 0.01 95);
+  padding: 1rem;
+  border-radius: 0.75rem;
+  overflow-x: auto;
+  margin: 1em 0;
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+.prose-doc pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  border-radius: 0;
+  font-size: inherit;
+}
+.prose-doc blockquote {
+  border-left: 3px solid var(--primary);
+  padding-left: 1rem;
+  color: var(--muted-foreground);
+  margin: 1em 0;
+  font-style: italic;
+}
+.prose-doc table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1em 0;
+  display: block;
+  overflow-x: auto;
+  font-size: 0.88rem;
+}
+.prose-doc thead { background: var(--muted); }
+.prose-doc th, .prose-doc td {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+.prose-doc th { font-weight: 600; }
