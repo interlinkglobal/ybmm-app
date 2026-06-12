@@ -77,14 +77,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "UFH SRC App — University of Fort Hare Student Representative Council" },
+      {
+        name: "description",
+        content:
+          "Campus life, events, announcements, lost & found and your SRC team — all in one place for University of Fort Hare students.",
+      },
+      { name: "author", content: "UFH SRC" },
+      { property: "og:title", content: "UFH SRC App" },
+      {
+        property: "og:description",
+        content: "Your student hub for University of Fort Hare.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
