@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SrcRouteImport } from './routes/src'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as ProdReadyRouteImport } from './routes/prod-ready'
 import { Route as MapRouteImport } from './routes/map'
 import { Route as LostFoundRouteImport } from './routes/lost-found'
 import { Route as EventsRouteImport } from './routes/events'
@@ -25,6 +26,11 @@ const SrcRoute = SrcRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProdReadyRoute = ProdReadyRouteImport.update({
+  id: '/prod-ready',
+  path: '/prod-ready',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MapRoute = MapRouteImport.update({
@@ -59,6 +65,7 @@ export interface FileRoutesByFullPath {
   '/events': typeof EventsRoute
   '/lost-found': typeof LostFoundRoute
   '/map': typeof MapRoute
+  '/prod-ready': typeof ProdReadyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/src': typeof SrcRoute
 }
@@ -68,6 +75,7 @@ export interface FileRoutesByTo {
   '/events': typeof EventsRoute
   '/lost-found': typeof LostFoundRoute
   '/map': typeof MapRoute
+  '/prod-ready': typeof ProdReadyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/src': typeof SrcRoute
 }
@@ -78,6 +86,7 @@ export interface FileRoutesById {
   '/events': typeof EventsRoute
   '/lost-found': typeof LostFoundRoute
   '/map': typeof MapRoute
+  '/prod-ready': typeof ProdReadyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/src': typeof SrcRoute
 }
@@ -89,6 +98,7 @@ export interface FileRouteTypes {
     | '/events'
     | '/lost-found'
     | '/map'
+    | '/prod-ready'
     | '/sitemap.xml'
     | '/src'
   fileRoutesByTo: FileRoutesByTo
@@ -98,6 +108,7 @@ export interface FileRouteTypes {
     | '/events'
     | '/lost-found'
     | '/map'
+    | '/prod-ready'
     | '/sitemap.xml'
     | '/src'
   id:
@@ -107,6 +118,7 @@ export interface FileRouteTypes {
     | '/events'
     | '/lost-found'
     | '/map'
+    | '/prod-ready'
     | '/sitemap.xml'
     | '/src'
   fileRoutesById: FileRoutesById
@@ -117,6 +129,7 @@ export interface RootRouteChildren {
   EventsRoute: typeof EventsRoute
   LostFoundRoute: typeof LostFoundRoute
   MapRoute: typeof MapRoute
+  ProdReadyRoute: typeof ProdReadyRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SrcRoute: typeof SrcRoute
 }
@@ -135,6 +148,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prod-ready': {
+      id: '/prod-ready'
+      path: '/prod-ready'
+      fullPath: '/prod-ready'
+      preLoaderRoute: typeof ProdReadyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/map': {
@@ -181,6 +201,7 @@ const rootRouteChildren: RootRouteChildren = {
   EventsRoute: EventsRoute,
   LostFoundRoute: LostFoundRoute,
   MapRoute: MapRoute,
+  ProdReadyRoute: ProdReadyRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SrcRoute: SrcRoute,
 }
