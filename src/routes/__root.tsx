@@ -77,20 +77,26 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "UFH SRC App — University of Fort Hare Student Representative Council" },
+      { title: "INTERLINK UFH PROJECT" },
       {
         name: "description",
         content:
           "Campus life, events, announcements, lost & found and your SRC team — all in one place for University of Fort Hare students.",
       },
       { name: "author", content: "UFH SRC" },
-      { property: "og:title", content: "UFH SRC App" },
+      { property: "og:title", content: "INTERLINK UFH PROJECT" },
       {
         property: "og:description",
         content: "Your student hub for University of Fort Hare.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: "INTERLINK UFH PROJECT" },
+      { name: "description", content: "UFH Hub is a comprehensive student portal for campus life, academics, and governance." },
+      { property: "og:description", content: "UFH Hub is a comprehensive student portal for campus life, academics, and governance." },
+      { name: "twitter:description", content: "UFH Hub is a comprehensive student portal for campus life, academics, and governance." },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/e4920b62-d106-473d-abfa-010448c846cd" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/e4920b62-d106-473d-abfa-010448c846cd" },
     ],
     links: [
       {
