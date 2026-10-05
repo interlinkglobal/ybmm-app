@@ -10,16 +10,16 @@ import mdSource from "../../ufh-prody-ready.md?raw";
 export const Route = createFileRoute("/prod-ready")({
   head: () => ({
     meta: [
-      { title: "UFH Hub — Production Readiness" },
+      { title: "YBMM Student App — Production Readiness" },
       {
         name: "description",
         content:
-          "Production-ready vision and readiness tracker for the UFH SRC Hub: full technical spec and feature progress.",
+          "Production-ready vision and readiness tracker for the YBMM Student App: full technical spec and feature progress.",
       },
-      { property: "og:title", content: "UFH Hub — Production Readiness" },
+      { property: "og:title", content: "YBMM Student App — Production Readiness" },
       {
         property: "og:description",
-        content: "Technical spec and live progress tracker for the UFH SRC Hub.",
+        content: "Technical spec and live progress tracker for the YBMM Student App.",
       },
     ],
   }),
@@ -45,7 +45,7 @@ function ProdReadyPage() {
       <PageHeader
         eyebrow="Roadmap"
         title="Production-Ready Vision"
-        description="Full technical specification of UFH Hub and a live readiness tracker against it."
+        description="Technical specification and readiness tracker for the YBMM Student App prototype."
       />
 
       <section className="mb-6 rounded-2xl border border-border/60 bg-card p-4 shadow-[var(--shadow-soft)] sm:p-5">

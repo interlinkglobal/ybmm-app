@@ -11,10 +11,10 @@ import { formatDistanceToNow } from "date-fns";
 export const Route = createFileRoute("/lost-found")({
   head: () => ({
     meta: [
-      { title: "Lost & Found — UFH SRC" },
+      { title: "Lost & Found — YBMM Student App" },
       { name: "description", content: "Post a lost item, browse found items, get reunited." },
-      { property: "og:title", content: "Lost & Found — UFH SRC" },
-      { property: "og:description", content: "UFH campus lost & found board." },
+      { property: "og:title", content: "Lost & Found — YBMM Student App" },
+      { property: "og:description", content: "Campus lost & found board." },
     ],
   }),
   component: LostFoundPage,

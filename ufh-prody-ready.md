@@ -1,6 +1,6 @@
-# UFH Hub — Production Ready Vision
+# YBMM Student App — Production Ready Vision
 
-This document outlines the production-ready vision of the **UFH Hub** (University of Fort Hare Student Representative Council) application. It captures the full technical specification across a 3-year build and tracks the current readiness state.
+This document outlines the production-ready vision of the **YBMM Student App** (student services and SRC) application. It captures the full technical specification across a 3-year build and tracks the current readiness state.
 
 ---
 
@@ -31,7 +31,7 @@ This document outlines the production-ready vision of the **UFH Hub** (Universit
 
 ### 🟢 Public Facing (Phase 1)
 
-- ✅ **Campus map** — Interactive SVG building directory with coordinates
+- ✅ **Student-to-SRC tickets** — Anonymous report/suggestion flow with generated references
 - ✅ **Event calendar** — SRC events, lectures, seminars
 - ✅ **Lost & Found board** — Public submission with Zod-validated contact + length limits
 - ✅ **SRC announcements** — Pinned & dated news feed
@@ -59,7 +59,7 @@ This document outlines the production-ready vision of the **UFH Hub** (Universit
 - ❌ **Petitions** — Create, sign (auth-gated, one-per-student), threshold notifications
 - ❌ **Council minutes archive** — Public PDFs with full-text search
 - ❌ **SRC elections** — Cryptographically auditable voting (one ballot per verified student)
-- ❌ **Issue reporting** — Anonymous + tracked tickets routed to portfolio holders
+- ✅ **Issue reporting** — Public prototype tickets with safe non-identifying reads and demo admin review
 - ❌ **Town hall live-stream** — Embedded with moderated chat
 - ❌ **Budget transparency dashboard** — Real-time expenditure vs allocation
 
@@ -97,7 +97,7 @@ Core entities: `profiles`, `user_roles`, `announcements`, `events`, `buildings`,
 - **Performance:** LCP < 2.5s on 3G, route preloading on intent, image lazy loading
 - **Accessibility:** WCAG 2.2 AA, keyboard-first navigation, prefers-reduced-motion
 - **SEO:** Per-route `head()` metadata, JSON-LD for events, sitemap.xml, robots.txt
-- **Offline:** Service worker cache for announcements, timetable, map
+- **Offline:** Service worker cache for announcements, timetable, tickets
 - **Resilience:** All server functions idempotent; webhook replays signature-checked
 - **Compliance:** POPIA-aligned consent flow, data export & deletion endpoints
 
@@ -107,6 +107,6 @@ Core entities: `profiles`, `user_roles`, `announcements`, `events`, `buildings`,
 
 | Phase | Year | Focus |
 |-------|------|-------|
-| 1 | Y1 | Public campus life, map, governance feed |
+| 1 | Y1 | Public campus life, tickets, governance feed |
 | 2 | Y2 | Auth, ITS/NSFAS integration, accommodation, wellness |
 | 3 | Y3 | Full departmental integration, analytics, SSO, IoT |

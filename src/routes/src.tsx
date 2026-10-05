@@ -7,10 +7,10 @@ import { Mail, Phone } from "lucide-react";
 export const Route = createFileRoute("/src")({
   head: () => ({
     meta: [
-      { title: "Your SRC — UFH" },
-      { name: "description", content: "Meet your University of Fort Hare Student Representative Council and reach the right person fast." },
-      { property: "og:title", content: "Your SRC — UFH" },
-      { property: "og:description", content: "Meet your UFH SRC and their portfolios." },
+      { title: "Your SRC — YBMM Student App" },
+      { name: "description", content: "Meet the Student Representative Council and reach the right portfolio quickly." },
+      { property: "og:title", content: "Your SRC — YBMM Student App" },
+      { property: "og:description", content: "Meet the SRC and their portfolios." },
     ],
   }),
   component: SRCPage,

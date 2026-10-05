@@ -7,10 +7,10 @@ import { MapPin, Clock } from "lucide-react";
 export const Route = createFileRoute("/events")({
   head: () => ({
     meta: [
-      { title: "Events — UFH SRC" },
+      { title: "Events — YBMM Student App" },
       { name: "description", content: "SRC events, talks, sports fixtures and campus happenings." },
-      { property: "og:title", content: "Events — UFH SRC" },
-      { property: "og:description", content: "What's on at UFH this week." },
+      { property: "og:title", content: "Events — YBMM Student App" },
+      { property: "og:description", content: "What's on across campus this week." },
     ],
   }),
   component: EventsPage,
