@@ -21,6 +21,7 @@ export type Database = {
           category: string
           created_at: string
           id: string
+          image_url: string | null
           pinned: boolean
           title: string
         }
@@ -30,6 +31,7 @@ export type Database = {
           category?: string
           created_at?: string
           id?: string
+          image_url?: string | null
           pinned?: boolean
           title: string
         }
@@ -39,6 +41,7 @@ export type Database = {
           category?: string
           created_at?: string
           id?: string
+          image_url?: string | null
           pinned?: boolean
           title?: string
         }
@@ -182,6 +185,45 @@ export type Database = {
           portfolio?: string | null
           role?: string
           sort_order?: number
+        }
+        Relationships: []
+      }
+      tickets: {
+        Row: {
+          category: string
+          created_at: string
+          description: string
+          id: string
+          location: string | null
+          priority: string
+          reference_number: string
+          status: string
+          subject: string
+          type: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          description: string
+          id?: string
+          location?: string | null
+          priority?: string
+          reference_number?: string
+          status?: string
+          subject: string
+          type: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string
+          id?: string
+          location?: string | null
+          priority?: string
+          reference_number?: string
+          status?: string
+          subject?: string
+          type?: string
         }
         Relationships: []
       }
