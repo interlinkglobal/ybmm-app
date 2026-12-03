@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { campusId } from "./campus-config";
 import type { ContentPage } from "./campus-types";
 
 export const contentPages = {
@@ -50,32 +51,35 @@ export function useCampusSession() {
   return { session, failed };
 }
 
-export function useCampusContent(page: ContentPage) {
+function useCampusSignal(
+  event: "campus_content" | "campus_lost_found",
+  query: "campus-content" | "campus-items",
+) {
   const cache = useQueryClient();
   useEffect(() => {
+    if (!campusId) return;
     let channel: ReturnType<typeof supabase.channel> | undefined;
     try {
+      const invalidate = () => {
+        void cache.invalidateQueries({ queryKey: [query] });
+      };
       channel = supabase
-        .channel(`campus-content-${page}-${crypto.randomUUID()}`)
-        .on(
-          "postgres_changes",
-          { event: "*", schema: "public", table: "campus_content" },
-          () => {
-            void cache.invalidateQueries({ queryKey: ["campus-content"] });
-          },
-        )
+        .channel(`ybmm:public:${campusId}`)
+        .on("broadcast", { event }, invalidate)
         .subscribe((status) => {
-          if (status === "SUBSCRIBED")
-            void cache.invalidateQueries({ queryKey: ["campus-content"] });
+          if (status === "SUBSCRIBED") invalidate();
         });
     } catch {
-      // The query exposes configuration and network errors with a retry action.
+      // Polling still refreshes the page if the Realtime connection is unavailable.
     }
     return () => {
       if (channel) void supabase.removeChannel(channel);
     };
-  }, [page, cache]);
+  }, [cache, event, query]);
+}
 
+export function useCampusContent(page: ContentPage) {
+  useCampusSignal("campus_content", "campus-content");
   return useQuery({
     queryKey: ["campus-content", page],
     refetchInterval: 5000,
@@ -95,6 +99,7 @@ export function useCampusContent(page: ContentPage) {
 }
 
 export function useCampusItems() {
+  useCampusSignal("campus_lost_found", "campus-items");
   return useQuery({
     queryKey: ["campus-items"],
     refetchInterval: 4000,

@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { campusName } from "@/lib/campus-config";
 
 const nav = [
   ["/", "Home"],
@@ -10,8 +11,6 @@ const nav = [
   ["/documents", "Documents"],
   ["/programs", "Programs"],
 ] as const;
-
-const campus = import.meta.env.VITE_CAMPUS;
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
@@ -25,9 +24,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               </span>
               <span>
                 YBMM Student App
-                {campus && (
+                {campusName && (
                   <span className="block text-xs font-medium text-neutral-600">
-                    {campus}
+                    {campusName}
                   </span>
                 )}
               </span>

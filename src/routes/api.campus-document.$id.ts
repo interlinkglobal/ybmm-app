@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
+import { campusHeaders, campusId } from "@/lib/campus-config";
 import type { Database } from "@/integrations/supabase/types";
 
 export const Route = createFileRoute("/api/campus-document/$id")({
@@ -20,12 +21,13 @@ export const Route = createFileRoute("/api/campus-document/$id")({
         const key =
           import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
           process.env.SUPABASE_PUBLISHABLE_KEY;
-        if (!url || !key)
+        if (!url || !key || !campusId)
           return new Response("Documents are unavailable", {
             status: 503,
             headers,
           });
         const client = createClient<Database>(url, key, {
+          global: { headers: campusHeaders() },
           auth: {
             persistSession: false,
             autoRefreshToken: false,

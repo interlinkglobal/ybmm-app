@@ -1,29 +1,29 @@
 # Campus deployment
 
-Use the same revision of `main` for both campuses. Give each deployment a dedicated Supabase project with its own database, authentication, and backups. Use separate staging projects for previews.
+Both Vercel projects deploy the same revision of `main` and use the shared [YBMM Supabase project](https://supabase.com/dashboard/project/gsuwufqkcjnrrvdhklku).
 
 | Setting | Alice | London |
 | --- | --- | --- |
-| Vercel project | Alice campus site | London campus site |
+| Vercel project | `ybmm-alice` | `ufh-site` |
 | `VITE_CAMPUS` | `Alice` | `London` |
-| `VITE_SUPABASE_URL` | Alice project URL | London project URL |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | Alice publishable key | London publishable key |
+| `VITE_SUPABASE_URL` | `https://gsuwufqkcjnrrvdhklku.supabase.co` | Same YBMM URL |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | YBMM publishable key | Same YBMM publishable key |
 
-Set the campus values in the corresponding Vercel environment before building. The publishable key is used in the browser. Keep database passwords and service-role keys out of Vite variables.
+Use the public key for the browser. Keep database passwords and service-role keys out of Vite variables. Use isolated Supabase infrastructure for staging.
 
 ## Database and email setup
 
-1. Back up the existing database before a cutover. Apply the checked-in `supabase/migrations` in chronological order to each campus using Supabase CLI from a checkout. Use the explicit campus database URL with `supabase db push --db-url` or a campus-specific linked checkout. The repository's historical Supabase project ID is not a target for both campuses.
-2. Enable Supabase email sign-in, configure SMTP, and allow the exact campus-origin redirects for `/tickets`, `/lost-found`, and `/admin`. Use a verified email template with the sign-in link or email OTP token.
-3. Invite each named admin in the correct Supabase project. After their identity has been verified, insert their exact Auth user ID into `public.campus_admins` in that campus database. Revoke membership by deleting the corresponding membership row.
-4. Confirm Realtime is enabled for `public.campus_content`. The migration adds it to the Supabase publication. Ticket and Lost and Found state refresh through scoped queries.
-5. Deploy each Vercel project from the same commit. Configure separate allowed origins and production domains. Verify each campus shows the intended campus name.
+1. Apply the tracked Supabase migrations in chronological order to YBMM. The shared campus migration creates the two campus IDs and grants access through row-level policies and campus-checked write functions.
+2. Enable Supabase email sign-in, configure SMTP, and allow the exact redirect URLs on both campus origins for `/tickets`, `/lost-found`, and `/admin`. The verification email can contain the sign-in link or email OTP token.
+3. Invite admins through Supabase Auth and grant membership in the appropriate campus through `public.campus_admins(user_id, campus_id)`. Campus IDs are lowercase `alice` and `london`. Delete the matching membership row to revoke access to that campus.
+4. Keep Supabase Realtime public broadcast channels enabled for campus content and Lost and Found invalidation signals. Tickets refresh through authenticated, campus-scoped queries.
+5. Deploy both projects from the same revision and verify their displayed campus names.
 
-The campus content and Lost and Found tables start empty. Legacy data remains in the old tables. Legacy tickets are visible to campus admins, with no student owner assigned. Review ownership and retention before migrating any legacy records.
+A missing or invalid campus header denies access to campus records. Public campus content remains publicly readable when the correct campus is selected. Private tickets also require ownership or admin membership in the selected campus. Only campus admins can publish or moderate their campus's records. Existing records without a campus assignment are preserved for operator review.
 
 ## Acceptance checks
 
-- Use two verified student accounts per campus and one named admin. Submit an issue, a suggestion, and a query. Verify the other student cannot read them, then change status as admin and verify the submitting student sees the update.
-- Publish, edit, and delete entries for each of the five managed pages. Verify updates on a separate student device. Check that a deleted PDF's original URL returns 404.
-- Post a lost item and a found item. Verify contact is public, another student cannot remove the post, and the owner or an admin can remove it.
-- Install the app on the supported mobile browsers and verify the offline screen. Use separate campus sessions and confirm the other campus's content, tickets, and admin memberships are absent.
+- Use verified student accounts to submit and check a ticket on each campus. Verify that a London admin cannot read or change an Alice ticket, even if the request is sent directly to the shared database API with the Alice campus selected.
+- Publish content and a PDF on Alice. Verify the London app cannot open that PDF by substituting the same file ID into its URL. Verify a removed PDF returns 404 on Alice.
+- Post a Lost and Found item. Verify it appears only on the intended board and an admin from the other campus cannot remove it.
+- Install the app on supported mobile browsers and verify the offline screen on each origin.
