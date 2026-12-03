@@ -39,6 +39,8 @@ export type CampusTicket = {
 };
 
 export type CampusFunctions = {
+  student_campus: { Args: never; Returns: string | null };
+  join_student_campus: { Args: never; Returns: string };
   is_campus_admin: { Args: never; Returns: boolean };
   own_campus_items: { Args: never; Returns: string[] };
   read_campus_pdf: { Args: { p_id: string }; Returns: string | null };

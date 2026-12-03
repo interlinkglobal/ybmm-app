@@ -15,6 +15,45 @@ $$;
 revoke all on function public.request_campus() from public;
 grant execute on function public.request_campus() to anon, authenticated;
 
+create table public.campus_students (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  campus_id text not null references public.campuses,
+  joined_at timestamptz not null default now()
+);
+alter table public.campus_students enable row level security;
+revoke all on public.campus_students from anon, authenticated;
+grant select (user_id, campus_id) on public.campus_students to authenticated;
+create policy "Students read their campus" on public.campus_students
+  for select to authenticated using (user_id = (select auth.uid()));
+
+create function public.student_campus()
+returns text language sql stable security invoker set search_path = '' as $$
+  select campus_id from public.campus_students where user_id = (select auth.uid());
+$$;
+revoke all on function public.student_campus() from public;
+grant execute on function public.student_campus() to authenticated;
+
+create function public.join_student_campus()
+returns text language plpgsql security definer set search_path = '' as $$
+declare
+  student uuid := auth.uid();
+  campus text := public.request_campus();
+  assigned text;
+begin
+  if campus is null then raise exception 'Campus context required'; end if;
+  if not exists (select 1 from auth.users where id = student
+    and email_confirmed_at is not null and not is_anonymous) then
+    raise exception 'Verified email required';
+  end if;
+  insert into public.campus_students(user_id, campus_id) values (student, campus)
+    on conflict (user_id) do nothing;
+  select campus_id into assigned from public.campus_students where user_id = student;
+  return assigned;
+end;
+$$;
+revoke all on function public.join_student_campus() from public;
+grant execute on function public.join_student_campus() to authenticated;
+
 -- Existing records are retained unassigned. Operators can assign them after review.
 alter table public.campus_admins add column campus_id text references public.campuses;
 alter table public.campus_admins drop constraint campus_admins_pkey;
@@ -37,7 +76,8 @@ $$;
 
 alter policy "Read own tickets or administer campus tickets" on public.tickets
   using (campus_id = (select public.request_campus())
-    and (owner_id = (select auth.uid()) or (select public.is_campus_admin())));
+    and ((owner_id = (select auth.uid()) and campus_id = (select public.student_campus()))
+      or (select public.is_campus_admin())));
 alter policy "Admins update ticket status" on public.tickets
   using (campus_id = (select public.request_campus()) and (select public.is_campus_admin()))
   with check (campus_id = (select public.request_campus()) and (select public.is_campus_admin()));
@@ -79,6 +119,7 @@ begin
   select email into address from auth.users where id = owner and email_confirmed_at is not null
     and not is_anonymous;
   if address is null then raise exception 'Verified email required'; end if;
+  if public.student_campus() is distinct from campus then raise exception 'Student account belongs to a different campus or has not joined'; end if;
   if p_id is null or p_type is null or p_type not in ('report', 'suggestion', 'query')
     or p_subject is null or length(trim(p_subject)) not between 4 and 120
     or p_description is null or length(trim(p_description)) not between 12 and 2000 then
@@ -150,6 +191,7 @@ begin
   if campus is null then raise exception 'Campus context required'; end if;
   if not exists (select 1 from auth.users where id = owner and email_confirmed_at is not null and not is_anonymous)
     then raise exception 'Verified email required'; end if;
+  if public.student_campus() is distinct from campus then raise exception 'Student account belongs to a different campus or has not joined'; end if;
   perform pg_advisory_xact_lock(pg_catalog.hashtextextended(owner::text, 14));
   if (select count(*) from public.campus_lost_found where campus_id = campus and owner_id = owner and created_at > now() - interval '1 hour') >= 5
     then raise exception 'Posting limit reached. Try again later.'; end if;
@@ -161,7 +203,8 @@ $$;
 create or replace function public.own_campus_items() returns setof uuid
 language sql stable security definer set search_path = '' as $$
   select id from public.campus_lost_found where owner_id = (select auth.uid()) and removed_at is null
-    and campus_id = (select public.request_campus());
+    and campus_id = (select public.request_campus())
+    and campus_id = (select public.student_campus());
 $$;
 
 create or replace function public.remove_campus_item(p_id uuid) returns void
@@ -172,7 +215,7 @@ declare
 begin
   if campus is null then raise exception 'Campus context required'; end if;
   update public.campus_lost_found set removed_at = now()
-    where id = p_id and campus_id = campus and removed_at is null and (owner_id = auth.uid() or admin);
+    where id = p_id and campus_id = campus and removed_at is null and ((owner_id = auth.uid() and campus_id = public.student_campus()) or admin);
   if found and admin then
     insert into public.campus_audit(actor, action, target, campus_id) values (auth.uid(), 'lost_found_remove', p_id, campus);
   end if;

@@ -42,7 +42,7 @@ Use canonical routes for these pages. Reuse relevant components from the existin
 
 | Decision | Proposed production baseline | When to settle |
 | --- | --- | --- |
-| Student ticket ownership | Student email verification through Supabase Auth. Tickets bind to the verified account ID. Students can use the same verified email on another device. | Approved |
+| Student ticket ownership | Student email verification through Supabase Auth. The student explicitly confirms one campus after email verification. Tickets bind to the account ID and its campus. Students can use the same verified email on another device. | Approved |
 | Outlook address | Store the verified email privately with each ticket for campus admin follow-up. The deployment supplies campus context. | Retention policy before launch |
 | Lost and Found contact and ownership | Show one poster-supplied contact method with explicit disclosure. Verified posters can mark their own post as returned. Admins can remove inappropriate posts. Include item-name search and where/when details. | Retention policy before launch |
 | Status model | Display Received, In progress, and Resolved. Admins can reopen tickets. Legacy assigned tickets display as In progress. Record status changes in the audit table. | Implemented |
