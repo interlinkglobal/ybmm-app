@@ -42,13 +42,13 @@ Use canonical routes for these pages. Reuse relevant components from the existin
 
 | Decision | Proposed production baseline | When to settle |
 | --- | --- | --- |
-| Student ticket ownership | Use a high-entropy private tracking credential, distinct from the displayed reference. Store only its digest, verify it server-side, and return the minimum student status data. Keep credentials out of URLs, analytics, and logs. A credential can be used on another device. Agree how lost credentials are handled or adopt verified student identity if recovery is required. | Before ticket schema and UX are finalized |
-| Outlook address | Approve student email as a minimal private ticket field, or identify an authorized address source. The brief lists student details as optional. Name stays optional and the deployment supplies campus context. Agree whether the address must be verified and how it will be retained. | Before ticket launch |
-| Lost and Found contact and ownership | Use one poster-supplied public contact method with clear disclosure. Decide the reporting or removal channel and retention window. If poster self-removal is approved, require post ownership proof. | Before public posting launches |
-| Status model | Confirm allowed statuses, transitions, and whether resolved tickets can be reopened. Map legacy statuses explicitly if records are retained. | Before dashboard QA |
+| Student ticket ownership | Student email verification through Supabase Auth. Tickets bind to the verified account ID. Students can use the same verified email on another device. | Approved |
+| Outlook address | Store the verified email privately with each ticket for campus admin follow-up. The deployment supplies campus context. | Retention policy before launch |
+| Lost and Found contact and ownership | Show one poster-supplied contact method with explicit disclosure. Verified posters can mark their own post as returned. Admins can remove inappropriate posts. Include item-name search and where/when details. | Retention policy before launch |
+| Status model | Display Received, In progress, and Resolved. Admins can reopen tickets. Legacy assigned tickets display as In progress. Record status changes in the audit table. | Implemented |
 | Campus operations | Confirm domain names, campus administrators, environment owners, content owners, and privacy and retention decisions. | Before production provisioning and data handling sign-off |
 
-Keep these optional extensions out of the launch baseline unless explicitly adopted here: ticket category list, student name capture, ticket photos, Lost and Found photos and suggested metadata, item-name search, poster-controlled “Mark as returned,” and an urgent Home banner. Lost and Found still needs enough information to identify the item, distinguish lost from found, and contact the poster. If a photo workflow is adopted, apply the upload controls below.
+Ticket categories, student names, photos, and the urgent Home banner are outside the current baseline. The board uses item type, name, details and a public contact method.
 
 ## 5. Architecture, data, and access
 
@@ -63,9 +63,9 @@ Reuse React, TanStack Start, Vite, and Supabase where they fit. Keep one source 
 
 - Implement deny-by-default database grants and row-level security. Enforce role and ownership checks where data is accessed. Keep privileged keys server-side and apply the same rules to storage and realtime delivery.
 - Use versioned SQL migrations, constraints for required fields and valid states, and regenerate database types. Reconcile the existing Drizzle and Supabase migration paths so the release pipeline has one authoritative schema deployment sequence.
-- Store document metadata separately from files. Enforce size limits and supported types, validate uploads server-side, and serve downloads with safe headers. Restrict storage paths and writes. Handle retryable file replacement and cleanup so failed operations leave consistent metadata and storage.
+- Store public document metadata separately from PDF bytes. The campus database validates the PDF header and 3 MiB size limit. Metadata and bytes are saved in a single transaction. Deleting metadata cascades to the file. The document route serves inline and download responses with no-store and no-sniff headers.
 - Validate and escape user input. Rate-limit public submissions and tracking attempts, protect authenticated writes against cross-site requests, and keep personal data out of telemetry. Define retention and deletion workflows for tickets, contacts, posts, uploads, and backups with the relevant owners.
-- After a successful write, refresh the affected student and dashboard views through server-authorized realtime notifications and scoped query invalidation. Public content may use campus-scoped change signals. Deliver private ticket updates through an authorized channel scoped to the ticket or use an authenticated status refresh mechanism that meets the agreed update target. Refetch after reconnect, and measure healthy-session update latency in staging.
+- After a successful write, refresh the affected student and dashboard views through server-authorized realtime notifications and scoped query invalidation. Public content may use campus-scoped change signals. Refresh private ticket queries every three seconds while the page is active, using the same database access policies as after reload. Public managed content uses Supabase Realtime with a five-second refresh fallback. Refetch after reconnect, and measure healthy-session update latency in staging.
 - Add a manifest, icons, and service worker for each campus origin. Scope caches to that origin. Cache the static app shell and safe assets. Keep admin pages, ticket responses, and authenticated data out of service worker caches. Verify install and launch on supported Android and iOS browsers. Offline submissions are outside launch scope.
 
 ## 6. Delivery sequence
