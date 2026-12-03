@@ -9,24 +9,20 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AdminRouteImport } from './routes/admin'
-import { Route as AnnouncementsRouteImport } from './routes/announcements'
-import { Route as DocumentsRouteImport } from './routes/documents'
-import { Route as EventsRouteImport } from './routes/events'
-import { Route as HistoryRouteImport } from './routes/history'
-import { Route as LeadershipRouteImport } from './routes/leadership'
-import { Route as LostFoundRouteImport } from './routes/lost-found'
-import { Route as MapRouteImport } from './routes/map'
-import { Route as ProgramsRouteImport } from './routes/programs'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as SrcRouteImport } from './routes/src'
 import { Route as TicketsRouteImport } from './routes/tickets'
-import { Route as ApiCampusDocumentIdRouteImport } from './routes/api.campus-document.$id'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as SrcRouteImport } from './routes/src'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as ProdReadyRouteImport } from './routes/prod-ready'
+import { Route as MapRouteImport } from './routes/map'
+import { Route as LostFoundRouteImport } from './routes/lost-found'
+import { Route as EventsRouteImport } from './routes/events'
+import { Route as AnnouncementsRouteImport } from './routes/announcements'
+import { Route as IndexRouteImport } from './routes/index'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const TicketsRoute = TicketsRouteImport.update({
+  id: '/tickets',
+  path: '/tickets',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -34,44 +30,9 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AnnouncementsRoute = AnnouncementsRouteImport.update({
-  id: '/announcements',
-  path: '/announcements',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DocumentsRoute = DocumentsRouteImport.update({
-  id: '/documents',
-  path: '/documents',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EventsRoute = EventsRouteImport.update({
-  id: '/events',
-  path: '/events',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HistoryRoute = HistoryRouteImport.update({
-  id: '/history',
-  path: '/history',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LeadershipRoute = LeadershipRouteImport.update({
-  id: '/leadership',
-  path: '/leadership',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LostFoundRoute = LostFoundRouteImport.update({
-  id: '/lost-found',
-  path: '/lost-found',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MapRoute = MapRouteImport.update({
-  id: '/map',
-  path: '/map',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProgramsRoute = ProgramsRouteImport.update({
-  id: '/programs',
-  path: '/programs',
+const SrcRoute = SrcRouteImport.update({
+  id: '/src',
+  path: '/src',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -79,223 +40,133 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SrcRoute = SrcRouteImport.update({
-  id: '/src',
-  path: '/src',
+const ProdReadyRoute = ProdReadyRouteImport.update({
+  id: '/prod-ready',
+  path: '/prod-ready',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TicketsRoute = TicketsRouteImport.update({
-  id: '/tickets',
-  path: '/tickets',
+const MapRoute = MapRouteImport.update({
+  id: '/map',
+  path: '/map',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiCampusDocumentIdRoute = ApiCampusDocumentIdRouteImport.update({
-  id: '/api/campus-document/$id',
-  path: '/api/campus-document/$id',
+const LostFoundRoute = LostFoundRouteImport.update({
+  id: '/lost-found',
+  path: '/lost-found',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventsRoute = EventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnnouncementsRoute = AnnouncementsRouteImport.update({
+  id: '/announcements',
+  path: '/announcements',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/tickets': typeof TicketsRoute
   '/announcements': typeof AnnouncementsRoute
-  '/documents': typeof DocumentsRoute
   '/events': typeof EventsRoute
-  '/history': typeof HistoryRoute
-  '/leadership': typeof LeadershipRoute
   '/lost-found': typeof LostFoundRoute
   '/map': typeof MapRoute
-  '/programs': typeof ProgramsRoute
+  '/prod-ready': typeof ProdReadyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/src': typeof SrcRoute
-  '/tickets': typeof TicketsRoute
-  '/api/campus-document/$id': typeof ApiCampusDocumentIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/tickets': typeof TicketsRoute
   '/announcements': typeof AnnouncementsRoute
-  '/documents': typeof DocumentsRoute
   '/events': typeof EventsRoute
-  '/history': typeof HistoryRoute
-  '/leadership': typeof LeadershipRoute
   '/lost-found': typeof LostFoundRoute
   '/map': typeof MapRoute
-  '/programs': typeof ProgramsRoute
+  '/prod-ready': typeof ProdReadyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/src': typeof SrcRoute
-  '/tickets': typeof TicketsRoute
-  '/api/campus-document/$id': typeof ApiCampusDocumentIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/tickets': typeof TicketsRoute
   '/announcements': typeof AnnouncementsRoute
-  '/documents': typeof DocumentsRoute
   '/events': typeof EventsRoute
-  '/history': typeof HistoryRoute
-  '/leadership': typeof LeadershipRoute
   '/lost-found': typeof LostFoundRoute
   '/map': typeof MapRoute
-  '/programs': typeof ProgramsRoute
+  '/prod-ready': typeof ProdReadyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/src': typeof SrcRoute
-  '/tickets': typeof TicketsRoute
-  '/api/campus-document/$id': typeof ApiCampusDocumentIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/admin'
+    | '/tickets'
     | '/announcements'
-    | '/documents'
     | '/events'
-    | '/history'
-    | '/leadership'
     | '/lost-found'
     | '/map'
-    | '/programs'
+    | '/prod-ready'
     | '/sitemap.xml'
     | '/src'
-    | '/tickets'
-    | '/api/campus-document/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/admin'
+    | '/tickets'
     | '/announcements'
-    | '/documents'
     | '/events'
-    | '/history'
-    | '/leadership'
     | '/lost-found'
     | '/map'
-    | '/programs'
+    | '/prod-ready'
     | '/sitemap.xml'
     | '/src'
-    | '/tickets'
-    | '/api/campus-document/$id'
   id:
     | '__root__'
     | '/'
     | '/admin'
+    | '/tickets'
     | '/announcements'
-    | '/documents'
     | '/events'
-    | '/history'
-    | '/leadership'
     | '/lost-found'
     | '/map'
-    | '/programs'
+    | '/prod-ready'
     | '/sitemap.xml'
     | '/src'
-    | '/tickets'
-    | '/api/campus-document/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  TicketsRoute: typeof TicketsRoute
   AnnouncementsRoute: typeof AnnouncementsRoute
-  DocumentsRoute: typeof DocumentsRoute
   EventsRoute: typeof EventsRoute
-  HistoryRoute: typeof HistoryRoute
-  LeadershipRoute: typeof LeadershipRoute
   LostFoundRoute: typeof LostFoundRoute
   MapRoute: typeof MapRoute
-  ProgramsRoute: typeof ProgramsRoute
+  ProdReadyRoute: typeof ProdReadyRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SrcRoute: typeof SrcRoute
-  TicketsRoute: typeof TicketsRoute
-  ApiCampusDocumentIdRoute: typeof ApiCampusDocumentIdRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/admin': {
       id: '/admin'
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/announcements': {
-      id: '/announcements'
-      path: '/announcements'
-      fullPath: '/announcements'
-      preLoaderRoute: typeof AnnouncementsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/documents': {
-      id: '/documents'
-      path: '/documents'
-      fullPath: '/documents'
-      preLoaderRoute: typeof DocumentsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/events': {
-      id: '/events'
-      path: '/events'
-      fullPath: '/events'
-      preLoaderRoute: typeof EventsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/history': {
-      id: '/history'
-      path: '/history'
-      fullPath: '/history'
-      preLoaderRoute: typeof HistoryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/leadership': {
-      id: '/leadership'
-      path: '/leadership'
-      fullPath: '/leadership'
-      preLoaderRoute: typeof LeadershipRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/lost-found': {
-      id: '/lost-found'
-      path: '/lost-found'
-      fullPath: '/lost-found'
-      preLoaderRoute: typeof LostFoundRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/map': {
-      id: '/map'
-      path: '/map'
-      fullPath: '/map'
-      preLoaderRoute: typeof MapRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/programs': {
-      id: '/programs'
-      path: '/programs'
-      fullPath: '/programs'
-      preLoaderRoute: typeof ProgramsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/src': {
-      id: '/src'
-      path: '/src'
-      fullPath: '/src'
-      preLoaderRoute: typeof SrcRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tickets': {
@@ -305,11 +176,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TicketsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/campus-document/$id': {
-      id: '/api/campus-document/$id'
-      path: '/api/campus-document/$id'
-      fullPath: '/api/campus-document/$id'
-      preLoaderRoute: typeof ApiCampusDocumentIdRouteImport
+    '/src': {
+      id: '/src'
+      path: '/src'
+      fullPath: '/src'
+      preLoaderRoute: typeof SrcRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prod-ready': {
+      id: '/prod-ready'
+      path: '/prod-ready'
+      fullPath: '/prod-ready'
+      preLoaderRoute: typeof ProdReadyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/map': {
+      id: '/map'
+      path: '/map'
+      fullPath: '/map'
+      preLoaderRoute: typeof MapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lost-found': {
+      id: '/lost-found'
+      path: '/lost-found'
+      fullPath: '/lost-found'
+      preLoaderRoute: typeof LostFoundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/events': {
+      id: '/events'
+      path: '/events'
+      fullPath: '/events'
+      preLoaderRoute: typeof EventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/announcements': {
+      id: '/announcements'
+      path: '/announcements'
+      fullPath: '/announcements'
+      preLoaderRoute: typeof AnnouncementsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -318,18 +238,14 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  TicketsRoute: TicketsRoute,
   AnnouncementsRoute: AnnouncementsRoute,
-  DocumentsRoute: DocumentsRoute,
   EventsRoute: EventsRoute,
-  HistoryRoute: HistoryRoute,
-  LeadershipRoute: LeadershipRoute,
   LostFoundRoute: LostFoundRoute,
   MapRoute: MapRoute,
-  ProgramsRoute: ProgramsRoute,
+  ProdReadyRoute: ProdReadyRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SrcRoute: SrcRoute,
-  TicketsRoute: TicketsRoute,
-  ApiCampusDocumentIdRoute: ApiCampusDocumentIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
