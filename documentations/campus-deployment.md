@@ -14,8 +14,8 @@ Use the public key for the browser. Keep database passwords and service-role key
 ## Database and email setup
 
 1. For a new database, apply the tracked Supabase migrations in chronological order. For YBMM, check the actual migration history before applying new migrations. The connector recorded its own versions for the initial bootstrap. The June migrations correspond to hosted versions `20261203124951` and `20261203125416`; hosted version `20261203125800` covers the October and December migrations through `20261203170000_shared_campus_isolation`. Reconcile this history before using a CLI push against YBMM. The shared campus migration creates the two campus IDs and grants access through row-level policies and campus-checked write functions.
-2. Enable Supabase email sign-in, configure SMTP, and allow the exact redirect URLs on both campus origins for `/tickets`, `/lost-found`, and `/admin`. The verification email can contain the sign-in link or email OTP token.
-3. Invite admins through Supabase Auth and grant membership in the appropriate campus through `public.campus_admins(user_id, campus_id)`. Campus IDs are lowercase `alice` and `london`. Delete the matching membership row to revoke access to that campus.
+2. Enable Supabase email and password sign-in with email confirmation for new student accounts. Configure SMTP and the exact confirmation redirect URLs for `/tickets` and `/lost-found` on both campus origins. Returning users sign in with their password.
+3. Provision an email-and-password account in Supabase Auth for each admin using their verified GitHub account email. Grant membership in the appropriate campus through `public.campus_admins(user_id, campus_id)`. Campus IDs are lowercase `alice` and `london`. Delete the matching membership row to revoke access to that campus.
 4. Keep Supabase Realtime public broadcast channels enabled for campus content and Lost and Found invalidation signals. Tickets refresh through authenticated, campus-scoped queries.
 5. Deploy both projects from the same revision and verify their displayed campus names.
 

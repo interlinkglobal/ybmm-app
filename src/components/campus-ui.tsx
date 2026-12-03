@@ -52,49 +52,62 @@ export function QueryState({
 
 export function EmailSignIn({ admin = false }: { admin?: boolean }) {
   const [result, setResult] = useState("");
-  const [codeSent, setCodeSent] = useState(false);
-  const [email, setEmail] = useState("");
+  const [creating, setCreating] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  async function send(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const email = String(form.get("email") ?? "").trim();
+    const password = String(form.get("password") ?? "");
     setBusy(true);
     setResult("");
     try {
-      const { error } = await supabase.auth.signInWithOtp({
-        email,
-        options: {
-          shouldCreateUser: !admin,
-          emailRedirectTo: window.location.origin + window.location.pathname,
-        },
-      });
-      if (error) throw error;
-      setCodeSent(true);
-      setResult("Check your email for a sign-in link or verification code.");
-    } catch {
-      setResult(
-        "Could not send a sign-in email. Check the address and try again.",
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function verify(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const token =
-      new FormData(event.currentTarget).get("code")?.toString().trim() ?? "";
-    setBusy(true);
-    setResult("");
-    try {
-      const { error } = await supabase.auth.verifyOtp({
-        email,
-        token,
-        type: "email",
-      });
-      if (error) throw error;
-    } catch {
-      setResult("Could not verify that code. Check it or request a new email.");
+      if (creating && !admin) {
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: window.location.origin + window.location.pathname,
+          },
+        });
+        if (error) throw error;
+        if (!data.session) {
+          setCreating(false);
+          setResult(
+            "Check your email to confirm your new account, then sign in with your password.",
+          );
+        }
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
+        if (error) throw error;
+      }
+    } catch (error) {
+      const code =
+        typeof error === "object" && error !== null && "code" in error
+          ? error.code
+          : undefined;
+      if (code === "email_not_confirmed") {
+        setResult("Confirm your email before signing in.");
+      } else if (
+        code === "over_email_send_rate_limit" ||
+        code === "over_request_rate_limit"
+      ) {
+        setResult("Too many requests. Wait before trying again.");
+      } else if (code === "weak_password") {
+        setResult("Choose a stronger password.");
+      } else if (code === "invalid_credentials") {
+        setResult("Check your email and password and try again.");
+      } else {
+        setResult(
+          creating
+            ? "Could not create the account. Try again later."
+            : "Could not sign in. Try again later.",
+        );
+      }
     } finally {
       setBusy(false);
     }
@@ -102,40 +115,43 @@ export function EmailSignIn({ admin = false }: { admin?: boolean }) {
 
   return (
     <div className={card + " max-w-md space-y-3"}>
-      <form className="space-y-3" onSubmit={send}>
-        <Field label={admin ? "Admin email" : "Student email"}>
+      <form className="space-y-3" onSubmit={submit}>
+        <Field label={admin ? "GitHub account email" : "Student email"}>
           <input
             className={input}
+            name="email"
             type="email"
-            autoComplete="email"
+            autoComplete="username"
             required
-            value={email}
-            onChange={(event) => {
-              setEmail(event.target.value);
-              setCodeSent(false);
-              setResult("");
-            }}
+          />
+        </Field>
+        <Field label="Password">
+          <input
+            key={creating ? "new" : "current"}
+            className={input}
+            name="password"
+            type="password"
+            autoComplete={creating ? "new-password" : "current-password"}
+            minLength={creating ? 8 : undefined}
+            required
           />
         </Field>
         <button className={button} disabled={busy}>
-          {codeSent ? "Resend sign-in email" : "Send sign-in email"}
+          {busy ? "Please wait…" : creating ? "Create account" : "Sign in"}
         </button>
       </form>
-      {codeSent && (
-        <form className="space-y-3" onSubmit={verify}>
-          <Field label="Verification code">
-            <input
-              name="code"
-              className={input}
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              required
-            />
-          </Field>
-          <button className={secondary} disabled={busy}>
-            Verify email
-          </button>
-        </form>
+      {!admin && (
+        <button
+          type="button"
+          className={secondary}
+          disabled={busy}
+          onClick={() => {
+            setCreating(!creating);
+            setResult("");
+          }}
+        >
+          {creating ? "Back to sign in" : "Create a student account"}
+        </button>
       )}
       <p role="status">{result}</p>
     </div>
