@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { addRecord, readRecords, useCampusUpdates } from "@/lib/campus-records";
 import { AppShell, PageHeader } from "@/components/app-shell";
 import { useState } from "react";
 import { z } from "zod";
@@ -29,34 +29,26 @@ const submissionSchema = z.object({
 });
 
 function LostFoundPage() {
+  useCampusUpdates("lost-found");
   const qc = useQueryClient();
   const [filter, setFilter] = useState<"all" | "lost" | "found">("all");
   const [open, setOpen] = useState(false);
 
   const { data, isLoading } = useQuery({
     queryKey: ["lost-found"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("lost_found_items")
-        .select("*")
-        .eq("resolved", false)
-        .order("created_at", { ascending: false });
-      if (error) throw error;
-      return data;
-    },
+    queryFn: () => readRecords("lost_found"),
   });
 
   const submit = useMutation({
     mutationFn: async (input: z.infer<typeof submissionSchema>) => {
       const parsed = submissionSchema.parse(input);
-      const { error } = await supabase.from("lost_found_items").insert({
+      await addRecord("lost_found", {
         kind: parsed.kind,
         title: parsed.title,
         description: parsed.description || null,
         location: parsed.location || null,
         contact: parsed.contact,
       });
-      if (error) throw error;
     },
     onSuccess: () => {
       toast.success("Posted! Other students can now see it.");

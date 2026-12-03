@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, CalendarDays, Megaphone, Search, TicketCheck, Users } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
-import { supabase } from "@/integrations/supabase/client";
+import { readRecords, useCampusUpdates } from "@/lib/campus-records";
 import { newsImageFor } from "@/lib/news";
 
 export const Route = createFileRoute("/")({
@@ -24,14 +24,10 @@ const quickLinks = [
 ] as const;
 
 function Home() {
+  useCampusUpdates("home-announcements");
   const announcements = useQuery({
     queryKey: ["home-announcements"],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("announcements").select("*")
-        .order("pinned", { ascending: false }).order("created_at", { ascending: false }).limit(3);
-      if (error) throw error;
-      return data;
-    },
+    queryFn: async () => (await readRecords("announcement")).sort((a, b) => Number(b.pinned) - Number(a.pinned)).slice(0, 3),
   });
 
   return <AppShell>
@@ -64,5 +60,9 @@ function Home() {
         {announcements.isLoading && Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-56 animate-pulse rounded-2xl bg-muted" />)}
       </div>
     </section>
+    <nav className="mt-7 flex gap-4 text-sm font-semibold" aria-label="Organisation information">
+      <a href="/history" className="underline">History</a>
+      <a href="/documents" className="underline">Documents</a>
+    </nav>
   </AppShell>;
 }

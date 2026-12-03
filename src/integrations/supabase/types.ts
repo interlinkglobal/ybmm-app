@@ -14,6 +14,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_records: {
+        Row: { id: string; campus: string; kind: string; owner_id: string | null; data: Json; created_at: string }
+        Insert: { id?: string; campus?: string; kind: string; owner_id?: string | null; data: Json; created_at?: string }
+        Update: { data?: Json }
+        Relationships: []
+      }
       announcements: {
         Row: {
           author: string
@@ -232,7 +238,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      update_ticket_field: {
+        Args: { ticket_id: string; field_name: string; field_value: string }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never

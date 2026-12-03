@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Pin } from "lucide-react";
 import { AppShell, PageHeader } from "@/components/app-shell";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { supabase } from "@/integrations/supabase/client";
+import { readRecords, useCampusUpdates } from "@/lib/campus-records";
 import { newsImageFor } from "@/lib/news";
 
 export const Route = createFileRoute("/announcements")({
@@ -22,15 +22,11 @@ type Article = {
 };
 
 function NewsPage() {
+  useCampusUpdates("announcements");
   const [selected, setSelected] = useState<Article | null>(null);
   const { data, isLoading } = useQuery({
     queryKey: ["announcements"],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("announcements").select("*")
-        .order("pinned", { ascending: false }).order("created_at", { ascending: false });
-      if (error) throw error;
-      return data as Article[];
-    },
+    queryFn: async () => (await readRecords("announcement")).sort((a, b) => Number(b.pinned) - Number(a.pinned)),
   });
 
   return <AppShell>

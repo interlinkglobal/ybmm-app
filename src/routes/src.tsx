@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { readRecords, useCampusUpdates } from "@/lib/campus-records";
 import { AppShell, PageHeader } from "@/components/app-shell";
 import { Mail, Phone } from "lucide-react";
 
@@ -17,16 +17,10 @@ export const Route = createFileRoute("/src")({
 });
 
 function SRCPage() {
+  useCampusUpdates("src-members");
   const { data, isLoading } = useQuery({
     queryKey: ["src-members"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("src_members")
-        .select("*")
-        .order("sort_order", { ascending: true });
-      if (error) throw error;
-      return data;
-    },
+    queryFn: async () => (await readRecords("leader")).sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)),
   });
 
   return (
@@ -36,15 +30,6 @@ function SRCPage() {
         title="Meet your SRC"
         description="Direct contacts for your elected Student Representative Council."
       />
-      <div className="mb-6 rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-soft)]">
-        <div className="text-[11px] font-semibold uppercase tracking-wide text-primary">
-          Office hours
-        </div>
-        <div className="mt-1 text-sm">
-          Mon – Fri, 09:00 – 16:00 · Student Centre, 2nd floor · Walk-ins welcome.
-        </div>
-      </div>
-
       <div className="grid gap-3 sm:grid-cols-2">
         {isLoading &&
           Array.from({ length: 6 }).map((_, i) => (

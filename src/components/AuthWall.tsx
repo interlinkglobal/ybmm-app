@@ -1,11 +1,17 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { useRouterState } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 
 const inputClass = "w-full rounded-md border border-input bg-background px-3 py-2";
 const buttonClass = "rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground disabled:opacity-50";
 
 export function AuthWall({ children }: { children: ReactNode }) {
+  const admin = useRouterState({ select: (state) => state.location.pathname === "/admin" });
+  return admin ? children : <StudentAuth>{children}</StudentAuth>;
+}
+
+function StudentAuth({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const [access, setAccess] = useState<"checking" | "guest" | "verified">("checking");
   const [signUp, setSignUp] = useState(false);
@@ -65,7 +71,10 @@ export function AuthWall({ children }: { children: ReactNode }) {
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: new URL("/", window.location.origin).href },
+          options: {
+            emailRedirectTo: new URL("/", window.location.origin).href,
+            data: { campus: form.get("campus") },
+          },
         });
         if (error) throw error;
         if (data.session) {
@@ -145,6 +154,14 @@ export function AuthWall({ children }: { children: ReactNode }) {
             Email address
             <input className={inputClass} name="email" type="email" autoComplete="email" required />
           </label>
+          {signUp && <label className="grid gap-1 text-sm font-medium">
+            Campus
+            <select className={inputClass} name="campus" defaultValue="" required>
+              <option value="" disabled>Select your campus</option>
+              <option value="alice">Alice</option>
+              <option value="london">London</option>
+            </select>
+          </label>}
           <label className="grid gap-1 text-sm font-medium">
             Password
             <input

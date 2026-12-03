@@ -5,7 +5,7 @@ export const ticketPriorities = ["low","normal","high"] as const;
 export const ticketStatuses = ["new","in_review","assigned","resolved"] as const;
 
 export const ticketSubmissionSchema = z.object({
-  type: z.enum(["report","suggestion"]),
+  type: z.enum(["report","suggestion","query"]),
   category: z.enum(ticketCategories),
   subject: z.string().trim().min(4).max(120),
   description: z.string().trim().min(12).max(2000),
@@ -16,7 +16,7 @@ export const ticketSubmissionSchema = z.object({
 export type TicketSubmission = z.infer<typeof ticketSubmissionSchema>;
 export type Ticket = {
   reference_number: string;
-  type: "report" | "suggestion";
+  type: "report" | "suggestion" | "query";
   category: (typeof ticketCategories)[number];
   subject: string;
   description: string;
@@ -26,4 +26,4 @@ export type Ticket = {
   created_at: string;
 };
 export const formatTicketStatus = (value: Ticket["status"]) =>
-  value.replace("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+  ({ new: "Received", in_review: "In progress", assigned: "In progress", resolved: "Resolved" })[value] ?? value.replace("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());

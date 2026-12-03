@@ -7,7 +7,8 @@ import { toast } from "sonner";
 import { AppShell, PageHeader } from "@/components/app-shell";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { ticketCategories, ticketPriorities, ticketSubmissionSchema, type TicketSubmission } from "@/lib/tickets";
+import { addRecord, readRecords, useCampusUpdates } from "@/lib/campus-records";
+import { formatTicketStatus, ticketCategories, ticketPriorities, ticketSubmissionSchema, type TicketSubmission } from "@/lib/tickets";
 
 export const Route = createFileRoute("/tickets")({
   head: () => ({ meta: [
@@ -21,30 +22,25 @@ export const Route = createFileRoute("/tickets")({
 const initialForm: TicketSubmission = { type:"report", category:"general", subject:"", description:"", location:"", priority:"normal" };
 
 function TicketsPage() {
+  useCampusUpdates("recent-tickets");
   const qc = useQueryClient();
   const [form, setForm] = useState<TicketSubmission>(initialForm);
   const [reference, setReference] = useState<string | null>(null);
 
   const recent = useQuery({
     queryKey:["recent-tickets"],
-    queryFn:async()=>{
-      const {data,error}=await supabase.from("tickets")
-        .select("reference_number,category,subject,status,created_at")
-        .order("created_at",{ascending:false}).limit(5);
-      if(error) throw error;
-      return data;
-    },
+    queryFn:async()=> readRecords("ticket"),
   });
 
   const submit=useMutation({
     mutationFn:async(input:TicketSubmission)=>{
       const parsed=ticketSubmissionSchema.parse(input);
-      const {data,error}=await supabase.from("tickets").insert({
-        type:parsed.type, category:parsed.category, subject:parsed.subject,
-        description:parsed.description, location:parsed.location||null, priority:parsed.priority,
-      }).select("reference_number").single();
-      if(error) throw error;
-      return data.reference_number;
+      const { data, error } = await supabase.auth.getUser();
+      if (error || !data.user?.email) throw new Error("Sign in to submit a ticket.");
+      const reference_number = "YBMM-" + crypto.randomUUID().slice(0, 12).toUpperCase();
+      await addRecord("ticket", { ...parsed, location: parsed.location || null,
+        reference_number, email: data.user.email, status: "new" });
+      return reference_number;
     },
     onSuccess:(ref)=>{setReference(ref);setForm(initialForm);qc.invalidateQueries({queryKey:["recent-tickets"]});},
     onError:(e:Error)=>toast.error(e.message||"Could not submit ticket."),
@@ -52,12 +48,12 @@ function TicketsPage() {
 
   return <AppShell>
     <Toaster />
-    <PageHeader eyebrow="Student → SRC" title="Report an issue or send a suggestion" description="No name, email or phone number is collected in this prototype. Use the reference number to identify your submission." />
+    <PageHeader eyebrow="Student → SRC" title="Report an issue, suggest an improvement or ask a question" description="Track your own submissions here. The admin team can follow up by email." />
     {reference&&<div className="mb-6 flex items-start gap-3 rounded-2xl border border-border bg-card p-4"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0"/><div><div className="text-sm font-semibold">Submitted successfully</div><div className="mt-1 text-sm text-muted-foreground">Reference <span className="font-mono font-semibold text-foreground">{reference}</span>. Save it for follow-up.</div></div></div>}
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(280px,.75fr)]">
       <form className="space-y-5 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-soft)] sm:p-6" onSubmit={(e)=>{e.preventDefault();const r=ticketSubmissionSchema.safeParse(form);if(!r.success){toast.error(r.error.issues[0]?.message??"Please check the form.");return;}submit.mutate(r.data);}}>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Submission type"><select className="input" value={form.type} onChange={e=>setForm(f=>({...f,type:e.target.value as TicketSubmission["type"]}))}><option value="report">Report</option><option value="suggestion">Suggestion</option></select></Field>
+          <Field label="Submission type"><select className="input" value={form.type} onChange={e=>setForm(f=>({...f,type:e.target.value as TicketSubmission["type"]}))}><option value="report">Issue</option><option value="suggestion">Suggestion</option><option value="query">Query</option></select></Field>
           <Field label="Category"><select className="input" value={form.category} onChange={e=>setForm(f=>({...f,category:e.target.value as TicketSubmission["category"]}))}>{ticketCategories.map(c=><option key={c} value={c}>{c[0].toUpperCase()+c.slice(1)}</option>)}</select></Field>
         </div>
         <Field label="Subject"><input className="input" required maxLength={120} value={form.subject} onChange={e=>setForm(f=>({...f,subject:e.target.value}))} placeholder="A short summary of the issue"/></Field>
@@ -70,10 +66,10 @@ function TicketsPage() {
         <p className="text-xs leading-relaxed text-muted-foreground">Do not include passwords, ID numbers, medical information, banking details or other sensitive personal information.</p>
       </form>
       <aside className="rounded-3xl border border-border bg-card p-5">
-        <div className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Recent submissions</div>
+        <div className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Your submissions</div>
         <div className="mt-4 space-y-3">
           {recent.isLoading&&Array.from({length:3}).map((_,i)=><div key={i} className="h-20 animate-pulse rounded-xl bg-muted"/>)}
-          {recent.data?.map(t=><div key={t.reference_number} className="rounded-xl bg-muted/60 p-3"><div className="flex items-center justify-between gap-2 text-[11px] uppercase tracking-wide text-muted-foreground"><span>{t.category}</span><span>{t.status.replace("_"," ")}</span></div><div className="mt-1 line-clamp-2 text-sm font-medium">{t.subject}</div><div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-muted-foreground"><span className="font-mono">{t.reference_number}</span><span>{formatDistanceToNow(new Date(t.created_at),{addSuffix:true})}</span></div></div>)}
+          {recent.data?.map(t=><div key={t.reference_number} className="rounded-xl bg-muted/60 p-3"><div className="flex items-center justify-between gap-2 text-[11px] uppercase tracking-wide text-muted-foreground"><span>{t.category}</span><span>{formatTicketStatus(t.status)}</span></div><div className="mt-1 line-clamp-2 text-sm font-medium">{t.subject}</div><div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-muted-foreground"><span className="font-mono">{t.reference_number}</span><span>{formatDistanceToNow(new Date(t.created_at),{addSuffix:true})}</span></div></div>)}
           {!recent.isLoading&&recent.data?.length===0&&<p className="text-sm text-muted-foreground">No submissions yet.</p>}
         </div>
       </aside>

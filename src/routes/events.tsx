@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { readRecords, useCampusUpdates } from "@/lib/campus-records";
 import { AppShell, PageHeader } from "@/components/app-shell";
 import { MapPin, Clock } from "lucide-react";
 
@@ -26,16 +26,10 @@ const categoryColor: Record<string, string> = {
 };
 
 function EventsPage() {
+  useCampusUpdates("events");
   const { data, isLoading } = useQuery({
     queryKey: ["events"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("events")
-        .select("*")
-        .order("starts_at", { ascending: true });
-      if (error) throw error;
-      return data;
-    },
+    queryFn: async () => (await readRecords("program")).sort((a, b) => a.starts_at.localeCompare(b.starts_at)),
   });
 
   return (
