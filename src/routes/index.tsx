@@ -1,3 +1,4 @@
+import { useTranslation } from "@/components/language";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, CalendarDays, Megaphone, Search, TicketCheck, Users } from "lucide-react";
@@ -24,6 +25,7 @@ const quickLinks = [
 ] as const;
 
 function Home() {
+  const t = useTranslation();
   useCampusUpdates("home-announcements");
   const announcements = useQuery({
     queryKey: ["home-announcements"],
@@ -46,7 +48,7 @@ function Home() {
     <section className="mt-7 grid grid-cols-2 gap-3 md:grid-cols-5">
       {quickLinks.map(({ to, label, icon: Icon, hint }) => <Link key={to} to={to} className="rounded-2xl border border-border bg-card p-4 transition hover:-translate-y-0.5">
         <div className="grid h-10 w-10 place-items-center rounded-xl bg-muted"><Icon className="h-5 w-5" /></div>
-        <div className="mt-3 text-sm font-semibold">{label}</div><div className="text-xs text-muted-foreground">{hint}</div>
+        <div className="mt-3 text-sm font-semibold">{t(label)}</div><div className="text-xs text-muted-foreground">{hint}</div>
       </Link>)}
     </section>
 
@@ -61,8 +63,8 @@ function Home() {
       </div>
     </section>
     <nav className="mt-7 flex gap-4 text-sm font-semibold" aria-label="Organisation information">
-      <a href="/history" className="underline">History</a>
-      <a href="/documents" className="underline">Documents</a>
+      <a href="/history" className="underline">{t("History")}</a>
+      <a href="/documents" className="underline">{t("Documents")}</a>
     </nav>
   </AppShell>;
 }

@@ -1,3 +1,4 @@
+import { useTranslation } from "@/components/language";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { addRecord, readRecords, useCampusUpdates } from "@/lib/campus-records";
@@ -29,6 +30,7 @@ const submissionSchema = z.object({
 });
 
 function LostFoundPage() {
+  const t = useTranslation();
   useCampusUpdates("lost-found");
   const qc = useQueryClient();
   const [filter, setFilter] = useState<"all" | "lost" | "found">("all");
@@ -89,7 +91,7 @@ function LostFoundPage() {
           onClick={() => setOpen((v) => !v)}
           className="rounded-full bg-accent px-4 py-1.5 text-xs font-semibold text-accent-foreground shadow-sm transition hover:opacity-90"
         >
-          {open ? "Close" : "Post an item"}
+          {open ? "Close" : t("Post an item")}
         </button>
       </div>
 
@@ -134,7 +136,7 @@ function LostFoundPage() {
         ))}
         {visible.length === 0 && !isLoading && (
           <div className="col-span-full rounded-2xl border border-dashed border-border p-10 text-center text-muted-foreground">
-            Nothing here yet.
+            {t("Nothing here yet.")}
           </div>
         )}
       </div>

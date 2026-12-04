@@ -1,3 +1,4 @@
+import { useTranslation } from "@/components/language";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -22,6 +23,7 @@ type Article = {
 };
 
 function NewsPage() {
+  const t = useTranslation();
   useCampusUpdates("announcements");
   const [selected, setSelected] = useState<Article | null>(null);
   const { data, isLoading } = useQuery({
@@ -41,7 +43,7 @@ function NewsPage() {
           <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{article.body}</p>
           <div className="mt-4 flex items-center justify-between gap-3 border-t border-border pt-4 text-xs text-muted-foreground">
             <span>{article.author} · {new Date(article.created_at).toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" })}</span>
-            <button onClick={() => setSelected(article)} className="rounded-full bg-primary px-3 py-1.5 font-semibold text-primary-foreground">Read</button>
+            <button onClick={() => setSelected(article)} className="rounded-full bg-primary px-3 py-1.5 font-semibold text-primary-foreground">{t("Read")}</button>
           </div>
         </div>
       </article>)}

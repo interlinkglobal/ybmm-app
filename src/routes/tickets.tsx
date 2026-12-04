@@ -1,3 +1,4 @@
+import { useTranslation } from "@/components/language";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -22,6 +23,7 @@ export const Route = createFileRoute("/tickets")({
 const initialForm: TicketSubmission = { type:"report", category:"general", subject:"", description:"", location:"", priority:"normal" };
 
 function TicketsPage() {
+  const t = useTranslation();
   useCampusUpdates("recent-tickets");
   const qc = useQueryClient();
   const [form, setForm] = useState<TicketSubmission>(initialForm);
@@ -62,11 +64,11 @@ function TicketsPage() {
           <Field label="Location (optional)"><input className="input" maxLength={160} value={form.location??""} onChange={e=>setForm(f=>({...f,location:e.target.value}))} placeholder="Residence, building or area"/></Field>
           <Field label="Priority"><select className="input" value={form.priority} onChange={e=>setForm(f=>({...f,priority:e.target.value as TicketSubmission["priority"]}))}>{ticketPriorities.map(p=><option key={p} value={p}>{p[0].toUpperCase()+p.slice(1)}</option>)}</select></Field>
         </div>
-        <button disabled={submit.isPending} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-50"><Send className="h-4 w-4"/>{submit.isPending?"Submitting…":"Submit ticket"}</button>
+        <button disabled={submit.isPending} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-50"><Send className="h-4 w-4"/>{submit.isPending?"Submitting…":t("Submit ticket")}</button>
         <p className="text-xs leading-relaxed text-muted-foreground">Do not include passwords, ID numbers, medical information, banking details or other sensitive personal information.</p>
       </form>
       <aside className="rounded-3xl border border-border bg-card p-5">
-        <div className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Your submissions</div>
+        <div className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">{t("Your submissions")}</div>
         <div className="mt-4 space-y-3">
           {recent.isLoading&&Array.from({length:3}).map((_,i)=><div key={i} className="h-20 animate-pulse rounded-xl bg-muted"/>)}
           {recent.data?.map(t=><div key={t.reference_number} className="rounded-xl bg-muted/60 p-3"><div className="flex items-center justify-between gap-2 text-[11px] uppercase tracking-wide text-muted-foreground"><span>{t.category}</span><span>{formatTicketStatus(t.status)}</span></div><div className="mt-1 line-clamp-2 text-sm font-medium">{t.subject}</div><div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-muted-foreground"><span className="font-mono">{t.reference_number}</span><span>{formatDistanceToNow(new Date(t.created_at),{addSuffix:true})}</span></div></div>)}

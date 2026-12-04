@@ -1,3 +1,4 @@
+import { LanguageProvider } from "@/components/language";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -139,9 +140,11 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthWall>
-        <Outlet />
-      </AuthWall>
+      <LanguageProvider>
+        <AuthWall>
+          <Outlet />
+        </AuthWall>
+      </LanguageProvider>
     </QueryClientProvider>
   );
 }

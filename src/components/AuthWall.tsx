@@ -1,3 +1,4 @@
+import { LanguageSelect, useTranslation } from "@/components/language";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouterState } from "@tanstack/react-router";
@@ -12,6 +13,7 @@ export function AuthWall({ children }: { children: ReactNode }) {
 }
 
 function StudentAuth({ children }: { children: ReactNode }) {
+  const t = useTranslation();
   const queryClient = useQueryClient();
   const [access, setAccess] = useState<"checking" | "guest" | "verified">("checking");
   const [signUp, setSignUp] = useState(false);
@@ -136,7 +138,7 @@ function StudentAuth({ children }: { children: ReactNode }) {
               }
             }}
           >
-            Sign out
+            {t("Sign out")}
           </button>
           {feedback?.error && <p role="alert" className="ml-3 text-sm text-destructive">{feedback.text}</p>}
         </div>
@@ -148,22 +150,25 @@ function StudentAuth({ children }: { children: ReactNode }) {
   return (
     <main className="grid min-h-screen place-items-center bg-background px-4 py-8 text-foreground">
       <div className="w-full max-w-sm rounded-lg border bg-card p-6 text-card-foreground">
-        <h1 className="text-2xl font-semibold">{signUp ? "Create an account" : "Sign in to YBMM"}</h1>
+        <div className="flex items-start justify-between gap-2">
+          <h1 className="text-2xl font-semibold">{signUp ? t("Create an account") : t("Sign in")}</h1>
+          <LanguageSelect />
+        </div>
         <form onSubmit={submit} className="mt-5 grid gap-4">
           <label className="grid gap-1 text-sm font-medium">
-            Email address
+            {t("Email address")}
             <input className={inputClass} name="email" type="email" autoComplete="email" required />
           </label>
           {signUp && <label className="grid gap-1 text-sm font-medium">
-            Campus
+            {t("Campus")}
             <select className={inputClass} name="campus" defaultValue="" required>
-              <option value="" disabled>Select your campus</option>
+              <option value="" disabled>{t("Select your campus")}</option>
               <option value="alice">Alice</option>
               <option value="london">London</option>
             </select>
           </label>}
           <label className="grid gap-1 text-sm font-medium">
-            Password
+            {t("Password")}
             <input
               className={inputClass}
               name="password"
@@ -180,7 +185,7 @@ function StudentAuth({ children }: { children: ReactNode }) {
             </p>
           )}
           <button className={buttonClass} type="submit" disabled={pending}>
-            {pending ? "Please wait…" : signUp ? "Create account" : "Sign in"}
+            {pending ? "Please wait…" : signUp ? t("Create an account") : t("Sign in")}
           </button>
           <button
             className="text-sm font-medium underline"
@@ -188,7 +193,7 @@ function StudentAuth({ children }: { children: ReactNode }) {
             disabled={pending}
             onClick={() => { setSignUp(!signUp); setFeedback(undefined); }}
           >
-            {signUp ? "Back to sign in" : "Create an account"}
+            {signUp ? t("Sign in") : t("Create an account")}
           </button>
         </form>
       </div>
