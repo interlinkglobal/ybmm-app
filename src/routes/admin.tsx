@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
 import { AppShell, PageHeader } from "@/components/app-shell";
 import { supabase } from "@/integrations/supabase/client";
-import { addRecord, readRecords, useCampusUpdates, type Campus, type RecordKind } from "@/lib/campus-records";
+import { ANNOUNCEMENT_IMAGE_BUCKET, addRecord, readRecords, useCampusUpdates, type Campus, type RecordKind } from "@/lib/campus-records";
 import { formatTicketStatus, ticketCategories, ticketPriorities, ticketStatuses, type Ticket } from "@/lib/tickets";
 
 export const Route = createFileRoute("/admin")({
@@ -140,8 +140,14 @@ function Dashboard({ campus }: { campus: Campus }){
   </section>;
 }
 
+const announcementImageExtensions: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
+
 const fields = {
-  announcement: [["title", "Title"], ["body", "Body"], ["category", "Category"], ["author", "Author"], ["image_url", "Image URL", "url"], ["pinned", "Pin to top", "checkbox"]],
+  announcement: [["title", "Title"], ["body", "Body"], ["category", "Category"], ["author", "Author"], ["pinned", "Pin to top", "checkbox"]],
   history: [["title", "Title"], ["body", "Body"]],
   document: [["title", "Title"], ["body", "Description"], ["url", "Document URL", "url"]],
   leader: [["name", "Name"], ["role", "Role"], ["portfolio", "Area"], ["email", "Email", "email"], ["phone", "Phone"], ["bio", "Bio"]],
@@ -168,7 +174,7 @@ function ContentEditor({ campus }: { campus: Campus }) {
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (kind === "lost_found") return;
+    if (pending || kind === "lost_found" || (editing && !row)) return;
     const form = event.currentTarget;
     const values = new FormData(form);
     setPending(true); setMessage("");
@@ -180,6 +186,22 @@ function ContentEditor({ campus }: { campus: Campus }) {
         return [name, type === "checkbox" ? values.has(name) : value];
       }));
       if (kind === "program" && data.ends_at && String(data.ends_at) < String(data.starts_at)) throw new Error("End time must follow start time.");
+      if (kind === "announcement") {
+        const image = values.get("announcement_image");
+        if (image instanceof File && image.size > 0) {
+          const extension = announcementImageExtensions[image.type];
+          if (!extension) throw new Error("Choose a JPEG, PNG or WebP image.");
+          if (image.size > 5 * 1024 * 1024) throw new Error("Choose an image no larger than 5 MB.");
+          const path = `${campus}/${crypto.randomUUID()}.${extension}`;
+          const { error } = await supabase.storage.from(ANNOUNCEMENT_IMAGE_BUCKET).upload(path, image);
+          if (error) throw new Error(error.message);
+          data.image_path = path;
+        } else if (typeof row?.image_path === "string") {
+          data.image_path = row.image_path;
+        } else if (typeof row?.image_url === "string") {
+          data.image_url = row.image_url;
+        }
+      }
       if (editing) {
         const { error } = await supabase.from("app_records").update({ data }).eq("id", editing).eq("campus", campus).eq("kind", kind).select("id").single();
         if (error) throw error;
@@ -229,6 +251,12 @@ function ContentEditor({ campus }: { campus: Campus }) {
               defaultChecked={type === "checkbox" && row?.[name] === true} defaultValue={type === "checkbox" ? undefined : fieldValue(name, type)}
               required={["title", "name", "role", "starts_at", "url"].includes(name)} maxLength={2000} />}
       </label>)}
+      {kind === "announcement" && <label className="block text-xs font-semibold">
+        {row?.image_path || row?.image_url ? "Replace image" : "Upload image (optional)"}
+        <input className="input mt-1.5" type="file" name="announcement_image"
+          accept={Object.keys(announcementImageExtensions).join(",")} disabled={pending} />
+        <span className="mt-1 block font-normal text-muted-foreground">JPEG, PNG or WebP, up to 5 MB.</span>
+      </label>}
       <button disabled={pending} className="rounded-xl bg-primary px-4 py-2 text-sm text-primary-foreground">{editing ? `Save for ${campusName}` : `Publish to ${campusName}`}</button>
       {editing && <button disabled={pending} type="button" className="ml-3 text-sm underline" onClick={() => setEditing(undefined)}>Cancel</button>}
     </form>}
