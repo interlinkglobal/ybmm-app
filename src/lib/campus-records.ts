@@ -19,6 +19,11 @@ export type Campus = "alice" | "london";
 
 export async function readRecords<K extends RecordKind>(kind: K, campus?: Campus) {
   let query = supabase.from("app_records").select("*").eq("kind", kind);
+  if (!campus) {
+    const { data: { session } } = await supabase.auth.getSession();
+    const assignedCampus = session?.user.app_metadata.campus;
+    if (assignedCampus === "alice" || assignedCampus === "london") campus = assignedCampus;
+  }
   if (campus) query = query.eq("campus", campus);
   const { data, error } = await query.order("created_at", { ascending: false });
   if (error) throw error;

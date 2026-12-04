@@ -14,22 +14,34 @@ export const Route = createFileRoute("/admin")({
 function AdminPage() {
   const qc = useQueryClient();
   const [authorized, setAuthorized] = useState(false);
-  const [campus, setCampus] = useState<Campus>("alice");
+  const [campus, setCampus] = useState<Campus | "">("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    let active = true;
+    let generation = 0;
     let timer: ReturnType<typeof setTimeout>;
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       clearTimeout(timer);
-      if (!session) { setAuthorized(false); return; }
+      const current = ++generation;
+      if (!session) {
+        setAuthorized(false);
+        setCampus("");
+        return;
+      }
       timer = setTimeout(async () => {
         const { data } = await supabase.auth.getUser(session.access_token);
-        if (active) setAuthorized(Boolean(data.user?.email_confirmed_at && data.user.app_metadata.ybmm_admin === true));
+        if (current !== generation) return;
+        const user = data.user;
+        const allowed = Boolean(user?.email_confirmed_at && user.app_metadata.ybmm_admin === true);
+        setAuthorized(allowed);
+        const assignedCampus = user?.app_metadata.campus;
+        if (allowed && (assignedCampus === "alice" || assignedCampus === "london")) {
+          setCampus(selected => selected || assignedCampus);
+        }
       }, 0);
     });
-    return () => { active = false; clearTimeout(timer); subscription.unsubscribe(); };
+    return () => { ++generation; clearTimeout(timer); subscription.unsubscribe(); };
   }, []);
 
   async function signIn(event: FormEvent<HTMLFormElement>) {
@@ -64,8 +76,9 @@ function AdminPage() {
 
   return <AppShell>
     <div className="mb-5 flex items-center justify-between gap-4">
-      <label className="flex items-center gap-2 text-sm">Campus
-        <select className="input" value={campus} onChange={e => setCampus(e.target.value as Campus)}>
+      <label className="flex items-center gap-2 text-sm">Manage campus
+        <select className="input" value={campus} onChange={e => setCampus(e.target.value as Campus | "")}>
+          <option value="" disabled>Select a campus</option>
           <option value="alice">Alice</option><option value="london">London</option>
         </select>
       </label>
@@ -76,8 +89,10 @@ function AdminPage() {
       }}>Sign out</button>
     </div>
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-    <Dashboard campus={campus} />
-    <ContentEditor key={campus} campus={campus} />
+    {campus ? <>
+      <Dashboard campus={campus} />
+      <ContentEditor key={campus} campus={campus} />
+    </> : <p className="text-sm text-muted-foreground">Select the campus whose content and tickets you want to manage.</p>}
   </AppShell>;
 }
 function Dashboard({ campus }: { campus: Campus }){
@@ -137,6 +152,7 @@ type Editable = keyof typeof fields;
 type Managed = Editable | "lost_found";
 
 function ContentEditor({ campus }: { campus: Campus }) {
+  const campusName = campus === "alice" ? "Alice" : "London";
   const [kind, setKind] = useState<Managed>("announcement");
   const [editing, setEditing] = useState<string>();
   const [message, setMessage] = useState("");
@@ -170,7 +186,7 @@ function ContentEditor({ campus }: { campus: Campus }) {
       } else { await addRecord(kind, data, campus); }
       form.reset();
       setEditing(undefined);
-      setMessage("Saved.");
+      setMessage(`Saved for ${campusName} students.`);
       await qc.invalidateQueries();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Could not save this record.");
@@ -198,7 +214,7 @@ function ContentEditor({ campus }: { campus: Campus }) {
   }
 
   return <section className="mt-10 space-y-5">
-    <PageHeader eyebrow="Admin workspace" title="Manage campus content" />
+    <PageHeader eyebrow="Admin workspace" title="Manage campus content" description={`Changes here are published to signed-in ${campusName} students.`} />
     <label className="block text-xs font-semibold">Section
       <select className="input mt-1.5" value={kind} disabled={pending} onChange={e => { setKind(e.target.value as Managed); setEditing(undefined); setMessage(""); }}>
         {Object.entries(labels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
@@ -213,7 +229,7 @@ function ContentEditor({ campus }: { campus: Campus }) {
               defaultChecked={type === "checkbox" && row?.[name] === true} defaultValue={type === "checkbox" ? undefined : fieldValue(name, type)}
               required={["title", "name", "role", "starts_at", "url"].includes(name)} maxLength={2000} />}
       </label>)}
-      <button disabled={pending} className="rounded-xl bg-primary px-4 py-2 text-sm text-primary-foreground">{editing ? "Save changes" : "Add content"}</button>
+      <button disabled={pending} className="rounded-xl bg-primary px-4 py-2 text-sm text-primary-foreground">{editing ? `Save for ${campusName}` : `Publish to ${campusName}`}</button>
       {editing && <button disabled={pending} type="button" className="ml-3 text-sm underline" onClick={() => setEditing(undefined)}>Cancel</button>}
     </form>}
     {message && <p role="status" className="text-sm">{message}</p>}
