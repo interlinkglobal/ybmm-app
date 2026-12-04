@@ -1,4 +1,5 @@
 {
+  "id": "/",
   "name": "YBMM Student App",
   "short_name": "YBMM",
   "start_url": "/",
@@ -19,5 +20,6 @@
       "type": "image/png",
       "purpose": "any"
     }
-  ]
+  ],
+  "description": "Campus news, events, student tickets, and SRC access."
 }

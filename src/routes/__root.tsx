@@ -1,3 +1,4 @@
+import { InstallProvider } from "@/components/install-app";
 import { LanguageProvider } from "@/components/language";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -79,6 +80,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "theme-color", content: "#18181b" },
       { title: "YBMM Student App" },
       {
         name: "description",
@@ -141,9 +143,11 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
-        <AuthWall>
-          <Outlet />
-        </AuthWall>
+        <InstallProvider>
+          <AuthWall>
+            <Outlet />
+          </AuthWall>
+        </InstallProvider>
       </LanguageProvider>
     </QueryClientProvider>
   );

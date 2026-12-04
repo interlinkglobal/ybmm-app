@@ -1,3 +1,4 @@
+import { InstallApp } from "@/components/install-app";
 import { LanguageSelect, useTranslation } from "@/components/language";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -152,7 +153,7 @@ function StudentAuth({ children }: { children: ReactNode }) {
       <div className="w-full max-w-sm rounded-lg border bg-card p-6 text-card-foreground">
         <div className="flex items-start justify-between gap-2">
           <h1 className="text-2xl font-semibold">{signUp ? t("Create an account") : t("Sign in")}</h1>
-          <LanguageSelect />
+          <div className="flex items-center gap-2"><LanguageSelect /><InstallApp /></div>
         </div>
         <form onSubmit={submit} className="mt-5 grid gap-4">
           <label className="grid gap-1 text-sm font-medium">
