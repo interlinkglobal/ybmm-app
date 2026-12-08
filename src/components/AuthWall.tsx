@@ -8,6 +8,9 @@ import { supabase } from "@/integrations/supabase/client";
 
 const inputClass = "w-full rounded-md border border-input bg-background px-3 py-2";
 const buttonClass = "rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground disabled:opacity-50";
+const campusOptions = [{ value: "alice", label: "Alice" }, { value: "london", label: "London" }];
+const validCampus = (value: unknown): value is "alice" | "london" => value === "alice" || value === "london";
+const authRedirect = () => import.meta.env.PROD ? "https://ybmm.co.za/" : new URL("/", window.location.origin).href;
 
 export function AuthWall({ children }: { children: ReactNode }) {
   const admin = useRouterState({ select: (state) => state.location.pathname === "/admin" });
@@ -17,8 +20,10 @@ export function AuthWall({ children }: { children: ReactNode }) {
 function StudentAuth({ children }: { children: ReactNode }) {
   const t = useTranslation();
   const queryClient = useQueryClient();
-  const [access, setAccess] = useState<"checking" | "guest" | "verified">("checking");
+  const [access, setAccess] = useState<"checking" | "guest" | "campus" | "verified">("checking");
   const [signUp, setSignUp] = useState(false);
+  const [campus, setCampus] = useState("");
+  const [googlePending, setGooglePending] = useState(false);
   const [pending, setPending] = useState(false);
   const [feedback, setFeedback] = useState<{ text: string; error: boolean }>();
   const creatingAccount = useRef(false);
@@ -42,9 +47,33 @@ function StudentAuth({ children }: { children: ReactNode }) {
         try {
           const { data, error } = await supabase.auth.getUser(session.access_token);
           if (current !== generation) return;
-          const verified = !error && Boolean(data.user?.email && data.user.email_confirmed_at);
-          if (!verified) queryClient.clear();
-          setAccess(verified ? "verified" : "guest");
+          const user = data.user;
+          if (error || !user?.email || !user.email_confirmed_at) {
+            queryClient.clear();
+            setAccess("guest");
+            return;
+          }
+          if (user.app_metadata.ybmm_admin === true || validCampus(user.app_metadata.campus)) {
+            // RLS consumes JWT claims, so refresh if the protected metadata changed.
+            if (validCampus(user.app_metadata.campus) && session.user.app_metadata.campus !== user.app_metadata.campus) {
+              const { error: refreshError } = await supabase.auth.refreshSession();
+              if (refreshError && current === generation) {
+                queryClient.clear();
+                setAccess("campus");
+                setFeedback({ text: "Couldn't refresh your session. Retry or sign in again.", error: true });
+              }
+              return;
+            }
+            setAccess("verified");
+            return;
+          }
+          queryClient.clear();
+          if (user.identities?.some(identity => identity.provider === "google") || user.app_metadata.provider === "google") {
+            setAccess("campus");
+          } else {
+            setAccess("guest");
+            setFeedback({ text: "Your account has no campus assignment. Contact support.", error: true });
+          }
         } catch {
           if (current !== generation) return;
           queryClient.clear();
@@ -60,9 +89,53 @@ function StudentAuth({ children }: { children: ReactNode }) {
     };
   }, [queryClient]);
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const fragment = new URLSearchParams(window.location.hash.slice(1));
+    if (params.has("error") || fragment.has("error")) {
+      setFeedback({ text: "Google sign-in could not be completed. Please try again.", error: true });
+    }
+  }, []);
+
+  async function signInWithGoogle() {
+    if (pending || googlePending) return;
+    setGooglePending(true);
+    setFeedback(undefined);
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: authRedirect() },
+      });
+      if (error) throw error;
+      // The browser navigates to Google. Keep the form disabled until navigation.
+    } catch {
+      setGooglePending(false);
+      setFeedback({ text: "Couldn't start Google sign-in. Please try again.", error: true });
+    }
+  }
+
+  async function finishCampus(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending || !validCampus(campus)) return;
+    setPending(true);
+    setFeedback(undefined);
+    try {
+      const { error } = await supabase.rpc("complete_google_campus", { selected_campus: campus });
+      if (error) throw error;
+      queryClient.clear();
+      const { data, error: refreshError } = await supabase.auth.refreshSession();
+      if (refreshError || !validCampus(data.session?.user.app_metadata.campus)) throw refreshError ?? new Error("Campus claim missing");
+      setAccess("verified");
+    } catch {
+      setFeedback({ text: "Couldn't save your campus. Please try again or sign in again.", error: true });
+    } finally {
+      setPending(false);
+    }
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending) return;
+    if (pending || googlePending) return;
     const form = new FormData(event.currentTarget);
     const email = String(form.get("email")).trim();
     const password = String(form.get("password"));
@@ -81,7 +154,7 @@ function StudentAuth({ children }: { children: ReactNode }) {
           email,
           password,
           options: {
-            emailRedirectTo: import.meta.env.PROD ? "https://ybmm.co.za/" : new URL("/", window.location.origin).href,
+            emailRedirectTo: authRedirect(),
             data: { campus },
           },
         });
@@ -121,6 +194,42 @@ function StudentAuth({ children }: { children: ReactNode }) {
 
   if (access === "checking") {
     return <p role="status" className="p-6 text-center">Checking your session…</p>;
+  }
+
+  if (access === "campus") {
+    return (
+      <main className="grid min-h-screen place-items-center bg-background px-4 py-8 text-foreground">
+        <div className="w-full max-w-sm rounded-lg border bg-card p-6 text-card-foreground">
+          <div className="flex items-start justify-between gap-2">
+            <h1 className="text-2xl font-semibold">{t("Select your campus")}</h1>
+            <LanguageSelect />
+          </div>
+          <p className="mt-3 text-sm text-muted-foreground">Complete your account by choosing your campus. This is a one-time selection.</p>
+          <form className="mt-5 grid gap-4" onSubmit={finishCampus}>
+            <label className="grid gap-1 text-sm font-medium">
+              {t("Campus")}
+              <CustomSelect aria-label={t("Campus")} className={inputClass} value={campus} onValueChange={setCampus}
+                placeholder={t("Select your campus")} options={campusOptions} disabled={pending} required />
+            </label>
+            {feedback && <p role="alert" className="text-sm text-destructive">{feedback.text}</p>}
+            <button className={buttonClass} type="submit" disabled={pending || !validCampus(campus)}>
+              {pending ? "Please wait…" : "Continue"}
+            </button>
+            <button className="text-sm font-medium underline" type="button" disabled={pending} onClick={async () => {
+              setPending(true);
+              try {
+                const { error } = await supabase.auth.signOut({ scope: "local" });
+                if (error) throw error;
+                setCampus("");
+                setFeedback(undefined);
+              } catch {
+                setFeedback({ text: "Sign-out failed. Try again.", error: true });
+              } finally { setPending(false); }
+            }}>{t("Sign out")}</button>
+          </form>
+        </div>
+      </main>
+    );
   }
 
   if (access === "verified") {
@@ -170,7 +279,7 @@ function StudentAuth({ children }: { children: ReactNode }) {
             {t("Campus")}
             <CustomSelect aria-label={t("Campus")} className={inputClass} name="campus" defaultValue="" required
               placeholder={t("Select your campus")}
-              options={[{ value: "alice", label: "Alice" }, { value: "london", label: "London" }]}
+              options={campusOptions}
             />
           </label>}
           <label className="grid gap-1 text-sm font-medium">
@@ -190,18 +299,26 @@ function StudentAuth({ children }: { children: ReactNode }) {
               {feedback.text}
             </p>
           )}
-          <button className={buttonClass} type="submit" disabled={pending}>
+          <button className={buttonClass} type="submit" disabled={pending || googlePending}>
             {pending ? "Please wait…" : signUp ? t("Create an account") : t("Sign in")}
           </button>
           <button
             className="text-sm font-medium underline"
             type="button"
-            disabled={pending}
+            disabled={pending || googlePending}
             onClick={() => { setSignUp(!signUp); setFeedback(undefined); }}
           >
             {signUp ? t("Sign in") : t("Create an account")}
           </button>
         </form>
+        <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground">
+          <span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" />
+        </div>
+        <button type="button" disabled={pending || googlePending} onClick={signInWithGoogle}
+          className="flex min-h-10 w-full items-center justify-center gap-3 rounded-md border border-[#747775] bg-white px-3 py-2 text-sm font-medium text-[#1f1f1f] hover:bg-[#f8fafd] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50">
+          <img src="/google-g.svg" width="18" height="18" alt="" aria-hidden="true" />
+          {googlePending ? "Connecting to Google…" : "Continue with Google"}
+        </button>
       </div>
     </main>
   );
