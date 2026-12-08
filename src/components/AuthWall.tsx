@@ -1,3 +1,4 @@
+import { LegalLinks, PublicHomeIntro } from "@/components/legal-links";
 import { CustomSelect } from "@/components/custom-select";
 import { InstallApp } from "@/components/install-app";
 import { LanguageSelect, useTranslation } from "@/components/language";
@@ -13,8 +14,9 @@ const validCampus = (value: unknown): value is "alice" | "london" => value === "
 const authRedirect = () => import.meta.env.PROD ? "https://ybmm.co.za/" : new URL("/", window.location.origin).href;
 
 export function AuthWall({ children }: { children: ReactNode }) {
-  const admin = useRouterState({ select: (state) => state.location.pathname === "/admin" });
-  return admin ? children : <StudentAuth>{children}</StudentAuth>;
+  const pathname = useRouterState({ select: (state) => state.location.pathname.replace(/\/+$/, "") });
+  const publicRoute = pathname === "/privacy" || pathname === "/tos";
+  return pathname === "/admin" || publicRoute ? children : <StudentAuth>{children}</StudentAuth>;
 }
 
 function StudentAuth({ children }: { children: ReactNode }) {
@@ -193,7 +195,14 @@ function StudentAuth({ children }: { children: ReactNode }) {
   }
 
   if (access === "checking") {
-    return <p role="status" className="p-6 text-center">Checking your session…</p>;
+    return (
+      <main className="grid min-h-screen place-items-center bg-background px-4 py-8 text-foreground">
+        <div className="w-full max-w-md rounded-lg border bg-card p-6 text-card-foreground">
+          <PublicHomeIntro />
+          <p role="status" className="text-sm text-muted-foreground">Checking your session…</p>
+        </div>
+      </main>
+    );
   }
 
   if (access === "campus") {
@@ -227,6 +236,7 @@ function StudentAuth({ children }: { children: ReactNode }) {
               } finally { setPending(false); }
             }}>{t("Sign out")}</button>
           </form>
+          <LegalLinks className="mt-5" />
         </div>
       </main>
     );
@@ -265,9 +275,10 @@ function StudentAuth({ children }: { children: ReactNode }) {
 
   return (
     <main className="grid min-h-screen place-items-center bg-background px-4 py-8 text-foreground">
-      <div className="w-full max-w-sm rounded-lg border bg-card p-6 text-card-foreground">
-        <div className="flex items-start justify-between gap-2">
-          <h1 className="text-2xl font-semibold">{signUp ? t("Create an account") : t("Sign in")}</h1>
+      <div className="w-full max-w-md rounded-lg border bg-card p-6 text-card-foreground">
+        <PublicHomeIntro />
+        <div className="flex items-start justify-between gap-2 border-t border-border pt-5">
+          <h2 className="text-2xl font-semibold">{signUp ? t("Create an account") : t("Sign in")}</h2>
           <div className="flex items-center gap-2"><LanguageSelect /><InstallApp /></div>
         </div>
         <form onSubmit={submit} className="mt-5 grid gap-4">

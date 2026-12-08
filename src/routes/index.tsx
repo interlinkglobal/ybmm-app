@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, CalendarDays, Megaphone, Search, TicketCheck, Users } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
+import { LegalLinks } from "@/components/legal-links";
 import { readRecords, useCampusUpdates } from "@/lib/campus-records";
 import { newsImageFor } from "@/lib/news";
 
@@ -66,5 +67,6 @@ function Home() {
       <a href="/history" className="underline">{t("History")}</a>
       <a href="/documents" className="underline">{t("Documents")}</a>
     </nav>
+    <LegalLinks className="mt-5" />
   </AppShell>;
 }
