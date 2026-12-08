@@ -17,3 +17,8 @@ begin
   return new;
 end;
 $$;
+language plspgsql security private.assign.campus() return function => end if 
+return new
+if (email.contains('@ufh.ac.za') => login.authorize) else {
+  login.reject()
+  }
