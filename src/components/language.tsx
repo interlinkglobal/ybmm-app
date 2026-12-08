@@ -1,3 +1,4 @@
+import { CustomSelect } from "@/components/custom-select";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 const english = ["Language","Home","News","Events","Tickets","Lost & Found","SRC","History","Documents","Sign in","Sign out","Email address","Password","Create an account","Campus","Select your campus","Loading…","Open document","Submit ticket","Your submissions","Campus events","Meet your SRC","Post an item","Read","Nothing here yet."] as const;
@@ -63,12 +64,11 @@ export function useTranslation() {
 export function LanguageSelect() {
   const { language, selectLanguage } = useContext(LanguageContext);
   const t = useTranslation();
-  return <select
+  return <CustomSelect
     aria-label={t("Language")}
-    className="max-w-28 shrink-0 rounded-lg border border-border bg-background px-2 py-1.5 text-xs font-medium text-foreground"
+    className="w-auto max-w-32 shrink-0 rounded-lg border border-border bg-background px-2 py-1.5 text-xs font-medium text-foreground"
     value={language.code}
-    onChange={event => selectLanguage(event.target.value)}
-  >
-    {languages.map(item => <option key={item.code} value={item.code} lang={item.code}>{item.name}</option>)}
-  </select>;
+    onValueChange={selectLanguage}
+    options={languages.map(item => ({ value: item.code, label: item.name, lang: item.code }))}
+  />;
 }

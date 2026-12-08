@@ -1,18 +1,17 @@
 # YBMM admin setup
 
-The fixed temporary sign-in email is `admin@ybmm.demo`. Create it as a confirmed user in Supabase Auth and assign a strong fixed password through the Auth dashboard. Keep the password in the team's password manager.
+Administrators must be confirmed Supabase Auth users with protected application metadata `ybmm_admin: true`. Grant this only after verifying the account's full UUID and intended owner, through a trusted SQL editor or the Auth Admin API. Never add service-role credentials to the app.
 
-Mark the account as the administrator once it exists. Run this in this project's SQL editor:
+Sign in with the administrator's own credentials at `/admin`, then choose Alice or London to manage that campus. Students choose their campus at registration. The database copies that choice into protected Auth application metadata and enforces it against the `campus` column in `app_records`. Sign out and back in after a role change to refresh the session's claims.
 
-```sql
-update auth.users
-set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb)
-  || '{"ybmm_admin": true}'::jsonb
-where lower(email) = 'admin@ybmm.demo' and email_confirmed_at is not null;
-```
+## Hosted Auth configuration
 
-If using the Supabase Admin API, pass `email_confirm: true` and `app_metadata: { ybmm_admin: true }` together on creation. Admin-defined Auth inserts without a campus are permitted only for the fixed admin email. Never include service-role credentials in the app.
+Project: `ikqaqqxsobztnpqpdpyw` (Institutions).
 
-Sign in at `/admin`, then choose Alice or London to manage that campus. Students choose their campus at registration. The database copies that choice into protected Auth application metadata and enforces it against the `campus` column in `app_records`.
+- Site URL: `https://ybmm.co.za/`
+- Redirect allow list: `https://ybmm.co.za/` (add exact local development URLs only if needed).
+- Keep email confirmations enabled. Configure a trusted SMTP sender for production student inboxes.
+- Confirm signup email: subject `Verify your email | YBMM Student App`, body in [confirmation.html](supabase/templates/confirmation.html).
+- Magic link email: subject `Your secure sign-in link | YBMM Student App`, body in [magic_link.html](supabase/templates/magic_link.html).
 
-Enable email confirmations and configure an SMTP sender and the site's URL in Supabase Auth before inviting ordinary test inboxes. Set the Site URL to `https://ufh-site-five.vercel.app/` and allow that exact URL as a verification redirect. The new project is empty. Earlier migration files describe the legacy database and should not be replayed on this project.
+The configuration and templates in `supabase/` are versioned for local development/reference; apply the hosted settings in the Supabase Dashboard under Authentication → URL Configuration and Email Templates. Password sign-in does not send a magic-link email. Do not replay the legacy migrations on the new project.

@@ -103,6 +103,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/e4920b62-d106-473d-abfa-010448c846cd" },
     ],
     links: [
+      { rel: "icon", type: "image/x-icon", href: "/favicon.ico?v=2" },
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/ybmm-icon-180.png", sizes: "180x180" },
       {

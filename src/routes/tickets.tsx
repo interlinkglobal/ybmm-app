@@ -1,3 +1,4 @@
+import { CustomSelect } from "@/components/custom-select";
 import { useTranslation } from "@/components/language";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -55,14 +56,14 @@ function TicketsPage() {
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(280px,.75fr)]">
       <form className="space-y-5 rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-soft)] sm:p-6" onSubmit={(e)=>{e.preventDefault();const r=ticketSubmissionSchema.safeParse(form);if(!r.success){toast.error(r.error.issues[0]?.message??"Please check the form.");return;}submit.mutate(r.data);}}>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Submission type"><select className="input" value={form.type} onChange={e=>setForm(f=>({...f,type:e.target.value as TicketSubmission["type"]}))}><option value="report">Issue</option><option value="suggestion">Suggestion</option><option value="query">Query</option></select></Field>
-          <Field label="Category"><select className="input" value={form.category} onChange={e=>setForm(f=>({...f,category:e.target.value as TicketSubmission["category"]}))}>{ticketCategories.map(c=><option key={c} value={c}>{c[0].toUpperCase()+c.slice(1)}</option>)}</select></Field>
+          <Field label="Submission type"><CustomSelect aria-label="Submission type" className="input" value={form.type} onValueChange={value=>setForm(f=>({...f,type:value as TicketSubmission["type"]}))} options={[{value:"report",label:"Issue"},{value:"suggestion",label:"Suggestion"},{value:"query",label:"Query"}]} /></Field>
+          <Field label="Category"><CustomSelect aria-label="Category" className="input" value={form.category} onValueChange={value=>setForm(f=>({...f,category:value as TicketSubmission["category"]}))} options={ticketCategories.map(c=>({value:c,label:c[0].toUpperCase()+c.slice(1)}))} /></Field>
         </div>
         <Field label="Subject"><input className="input" required maxLength={120} value={form.subject} onChange={e=>setForm(f=>({...f,subject:e.target.value}))} placeholder="A short summary of the issue"/></Field>
         <Field label="Detail"><textarea className="input min-h-36 resize-y" required maxLength={2000} value={form.description} onChange={e=>setForm(f=>({...f,description:e.target.value}))} placeholder="What happened, what is affected, and what outcome would help?"/></Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Location (optional)"><input className="input" maxLength={160} value={form.location??""} onChange={e=>setForm(f=>({...f,location:e.target.value}))} placeholder="Residence, building or area"/></Field>
-          <Field label="Priority"><select className="input" value={form.priority} onChange={e=>setForm(f=>({...f,priority:e.target.value as TicketSubmission["priority"]}))}>{ticketPriorities.map(p=><option key={p} value={p}>{p[0].toUpperCase()+p.slice(1)}</option>)}</select></Field>
+          <Field label="Priority"><CustomSelect aria-label="Priority" className="input" value={form.priority} onValueChange={value=>setForm(f=>({...f,priority:value as TicketSubmission["priority"]}))} options={ticketPriorities.map(p=>({value:p,label:p[0].toUpperCase()+p.slice(1)}))} /></Field>
         </div>
         <button disabled={submit.isPending} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-50"><Send className="h-4 w-4"/>{submit.isPending?"Submitting…":t("Submit ticket")}</button>
         <p className="text-xs leading-relaxed text-muted-foreground">Do not include passwords, ID numbers, medical information, banking details or other sensitive personal information.</p>

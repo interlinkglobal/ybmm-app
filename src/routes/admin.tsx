@@ -1,3 +1,4 @@
+import { CustomSelect } from "@/components/custom-select";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
@@ -66,7 +67,7 @@ function AdminPage() {
     <div className="rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-card)]">
       <h1 className="mt-2 text-3xl font-bold tracking-tight">Admin workspace</h1>
       <form className="mt-6 space-y-4" onSubmit={signIn}>
-        <label className="block text-xs font-semibold text-muted-foreground">Admin email<input className="input mt-1.5" type="email" name="email" autoComplete="username" defaultValue="admin@ybmm.demo" required /></label>
+        <label className="block text-xs font-semibold text-muted-foreground">Admin email<input className="input mt-1.5" type="email" name="email" autoComplete="username" required /></label>
         <label className="block text-xs font-semibold text-muted-foreground">Admin password<input className="input mt-1.5" type="password" name="password" autoComplete="current-password" required /></label>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <button disabled={pending} className="w-full rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground">Enter workspace</button>
@@ -77,10 +78,8 @@ function AdminPage() {
   return <AppShell>
     <div className="mb-5 flex items-center justify-between gap-4">
       <label className="flex items-center gap-2 text-sm">Manage campus
-        <select className="input" value={campus} onChange={e => setCampus(e.target.value as Campus | "")}>
-          <option value="" disabled>Select a campus</option>
-          <option value="alice">Alice</option><option value="london">London</option>
-        </select>
+        <CustomSelect aria-label="Manage campus" className="input" value={campus} onValueChange={value => setCampus(value as Campus | "")}
+          placeholder="Select a campus" options={[{ value: "alice", label: "Alice" }, { value: "london", label: "London" }]} />
       </label>
       <button className="text-sm underline" type="button" onClick={async () => {
         const { error } = await supabase.auth.signOut({ scope: "local" });
@@ -124,8 +123,8 @@ function Dashboard({ campus }: { campus: Campus }){
     <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">{Object.entries(totals).map(([label,value])=><div key={label} className="rounded-2xl border border-border bg-card p-4"><div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</div><div className="mt-1 text-3xl font-bold">{value}</div></div>)}</div>
     <div className="mb-5 grid gap-3 rounded-2xl border border-border bg-card p-4 md:grid-cols-[1fr_180px_180px]">
       <input className="input" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search reference, subject, detail or location"/>
-      <select className="input" value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="all">All statuses</option>{ticketStatuses.map(s=><option key={s} value={s}>{formatTicketStatus(s)}</option>)}</select>
-      <select className="input" value={categoryFilter} onChange={e=>setCategoryFilter(e.target.value)}><option value="all">All categories</option>{ticketCategories.map(c=><option key={c} value={c}>{c[0].toUpperCase()+c.slice(1)}</option>)}</select>
+      <CustomSelect aria-label="Filter by status" className="input" value={statusFilter} onValueChange={setStatusFilter} options={[{ value: "all", label: "All statuses" }, ...ticketStatuses.map(s => ({ value: s, label: formatTicketStatus(s) }))]} />
+      <CustomSelect aria-label="Filter by category" className="input" value={categoryFilter} onValueChange={setCategoryFilter} options={[{ value: "all", label: "All categories" }, ...ticketCategories.map(c => ({ value: c, label: c[0].toUpperCase()+c.slice(1) }))]} />
     </div>
     {(error || stored.isError) && <p role="alert" className="mb-4 text-destructive">{error || "Could not load tickets."}</p>}
     {stored.isSuccess && !visible.length && <p className="mb-4 text-sm text-muted-foreground">No tickets found.</p>}
@@ -133,8 +132,8 @@ function Dashboard({ campus }: { campus: Campus }){
       <summary className="cursor-pointer list-none p-4"><div className="grid gap-2 sm:grid-cols-[120px_minmax(0,1fr)_120px_110px] sm:items-center"><span className="font-mono text-xs text-muted-foreground">{t.reference_number}</span><span className="font-semibold">{t.subject}</span><span className="text-xs capitalize text-muted-foreground">{t.category}</span><span className="text-xs font-semibold">{formatTicketStatus(t.status)}</span></div></summary>
       <div className="border-t border-border px-4 py-4"><p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">{t.description}</p><div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground"><span>Type: {t.type}</span><a href={`mailto:${t.email}`}>{t.email}</a><span>Location: {t.location||"Not specified"}</span><span>Created: {new Date(t.created_at).toLocaleString()}</span></div>
       <div className="mt-4 grid gap-3 sm:max-w-lg sm:grid-cols-2">
-        <label className="text-xs font-semibold text-muted-foreground">Status<select className="input mt-1.5" value={t.status} disabled={saving === t.id} onChange={e=>void change(t,"status",e.target.value)}>{ticketStatuses.map(s=><option key={s} value={s}>{formatTicketStatus(s)}</option>)}</select></label>
-        <label className="text-xs font-semibold text-muted-foreground">Priority<select className="input mt-1.5" value={t.priority} disabled={saving === t.id} onChange={e=>void change(t,"priority",e.target.value)}>{ticketPriorities.map(p=><option key={p} value={p}>{p}</option>)}</select></label>
+        <label className="text-xs font-semibold text-muted-foreground">Status<CustomSelect aria-label="Ticket status" className="input mt-1.5" value={t.status} disabled={saving === t.id} onValueChange={value => void change(t,"status",value)} options={ticketStatuses.map(s => ({ value: s, label: formatTicketStatus(s) }))} /></label>
+        <label className="text-xs font-semibold text-muted-foreground">Priority<CustomSelect aria-label="Ticket priority" className="input mt-1.5" value={t.priority} disabled={saving === t.id} onValueChange={value => void change(t,"priority",value)} options={ticketPriorities.map(p => ({ value: p, label: p }))} /></label>
       </div></div>
     </details>)}</div>
   </section>;
@@ -238,9 +237,8 @@ function ContentEditor({ campus }: { campus: Campus }) {
   return <section className="mt-10 space-y-5">
     <PageHeader eyebrow="Admin workspace" title="Manage campus content" description={`Changes here are published to signed-in ${campusName} students.`} />
     <label className="block text-xs font-semibold">Section
-      <select className="input mt-1.5" value={kind} disabled={pending} onChange={e => { setKind(e.target.value as Managed); setEditing(undefined); setMessage(""); }}>
-        {Object.entries(labels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-      </select>
+      <CustomSelect aria-label="Content type" className="input mt-1.5" value={kind} disabled={pending} onValueChange={value => { setKind(value as Managed); setEditing(undefined); setMessage(""); }}
+        options={Object.entries(labels).map(([value, label]) => ({ value, label }))} />
     </label>
     {kind !== "lost_found" && <form key={kind + (editing ?? "")} className="space-y-3 rounded-2xl border border-border bg-card p-4" onSubmit={save}>
       {fields[kind].map(([name, label, type]) => <label key={name} className="block text-xs font-semibold">

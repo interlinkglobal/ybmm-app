@@ -1,1 +1,16 @@
-project_id = "lynbtswxtloooxvnjyhh"
+project_id = "ikqaqqxsobztnpqpdpyw"
+
+[auth]
+site_url = "https://ybmm.co.za/"
+additional_redirect_urls = ["https://ybmm.co.za/", "http://localhost:3000/", "http://localhost:5173/"]
+
+[auth.email]
+enable_confirmations = true
+
+[auth.email.template.confirmation]
+subject = "Verify your email | YBMM Student App"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.magic_link]
+subject = "Your secure sign-in link | YBMM Student App"
+content_path = "./supabase/templates/magic_link.html"

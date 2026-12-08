@@ -1,3 +1,4 @@
+import { CustomSelect } from "@/components/custom-select";
 import { InstallApp } from "@/components/install-app";
 import { LanguageSelect, useTranslation } from "@/components/language";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
@@ -70,13 +71,18 @@ function StudentAuth({ children }: { children: ReactNode }) {
 
     try {
       if (signUp) {
+        const campus = form.get("campus");
+        if (campus !== "alice" && campus !== "london") {
+          setFeedback({ text: t("Select your campus"), error: true });
+          return;
+        }
         creatingAccount.current = true;
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
-            emailRedirectTo: new URL("/", window.location.origin).href,
-            data: { campus: form.get("campus") },
+            emailRedirectTo: import.meta.env.PROD ? "https://ybmm.co.za/" : new URL("/", window.location.origin).href,
+            data: { campus },
           },
         });
         if (error) throw error;
@@ -162,11 +168,10 @@ function StudentAuth({ children }: { children: ReactNode }) {
           </label>
           {signUp && <label className="grid gap-1 text-sm font-medium">
             {t("Campus")}
-            <select className={inputClass} name="campus" defaultValue="" required>
-              <option value="" disabled>{t("Select your campus")}</option>
-              <option value="alice">Alice</option>
-              <option value="london">London</option>
-            </select>
+            <CustomSelect aria-label={t("Campus")} className={inputClass} name="campus" defaultValue="" required
+              placeholder={t("Select your campus")}
+              options={[{ value: "alice", label: "Alice" }, { value: "london", label: "London" }]}
+            />
           </label>}
           <label className="grid gap-1 text-sm font-medium">
             {t("Password")}
