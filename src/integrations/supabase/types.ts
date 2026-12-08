@@ -238,9 +238,9 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      complete_google_campus: {
-        Args: { selected_campus: string }
-        Returns: string
+      ybmm_authorized_session: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
       }
       update_ticket_field: {
         Args: { ticket_id: string; field_name: string; field_value: string }

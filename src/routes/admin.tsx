@@ -32,9 +32,10 @@ function AdminPage() {
       }
       timer = setTimeout(async () => {
         const { data } = await supabase.auth.getUser(session.access_token);
+        const { data: policyAllowed } = await supabase.rpc("ybmm_authorized_session");
         if (current !== generation) return;
         const user = data.user;
-        const allowed = Boolean(user?.email_confirmed_at && user.app_metadata.ybmm_admin === true);
+        const allowed = Boolean(policyAllowed && user?.email_confirmed_at && user.app_metadata.ybmm_admin === true);
         setAuthorized(allowed);
         const assignedCampus = user?.app_metadata.campus;
         if (allowed && (assignedCampus === "alice" || assignedCampus === "london")) {
@@ -55,7 +56,8 @@ function AdminPage() {
         email: String(values.get("email")).trim(), password: String(values.get("password")),
       });
       if (error) throw error;
-      if (data.user.app_metadata.ybmm_admin !== true) {
+      const { data: policyAllowed } = await supabase.rpc("ybmm_authorized_session");
+      if (!policyAllowed || !data.user.email_confirmed_at || data.user.app_metadata.ybmm_admin !== true) {
         await supabase.auth.signOut({ scope: "local" });
         throw new Error("Student account");
       }

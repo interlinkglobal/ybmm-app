@@ -23,7 +23,7 @@ export function PublicHomeIntro() {
         Access campus news, events, student-to-SRC support tickets, lost and found, documents and your student representatives in one place.
       </p>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-        Sign-in is required to verify your account, associate it with your campus and protect your submissions. Google sign-in uses your verified email and basic account profile to authenticate you and recognise your account; you can also register or sign in with email and password.
+        Sign-in is required to verify your University of Fort Hare email address, associate your account with your campus and protect your submissions. Students must register and sign in with a verified @ufh.ac.za email address and password. Google sign-in is not available.
       </p>
       <LegalLinks className="mt-4" />
     </section>

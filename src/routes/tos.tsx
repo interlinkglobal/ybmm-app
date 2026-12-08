@@ -18,7 +18,7 @@ function TermsPage() {
       </section>
       <section>
         <h2>2. Accounts and access</h2>
-        <p>Use a valid email address and select your correct campus. You can sign in using Google or email and password. Keep your credentials secure and do not share your account, impersonate another person or attempt to gain unauthorised access to other accounts or administrator capabilities.</p>
+        <p>Students must use a verified @ufh.ac.za email address and password and select their correct campus. Google sign-in is not available. An individually authorised existing administrator may retain their original email for administration. Keep your credentials secure and do not share your account, impersonate another person or attempt to gain unauthorised access to other accounts or administrator capabilities.</p>
         <p>Authentication confirms control of an email account; it does not independently establish student enrolment or official institutional status.</p>
       </section>
       <section>
@@ -38,11 +38,11 @@ function TermsPage() {
       <section>
         <h2>5. Availability and campus information</h2>
         <p>We aim to provide accurate, useful information, but the app may be updated, unavailable or contain incomplete information. Tickets do not guarantee a specific outcome or response time. For emergencies, use the appropriate campus or emergency services directly; this app is not an emergency response service.</p>
-        <p>Third-party services such as Google sign-in are subject to their own terms and policies. Nothing in these terms removes rights or remedies that cannot lawfully be excluded.</p>
+        <p>Third-party infrastructure services are subject to their own terms and policies. Nothing in these terms removes rights or remedies that cannot lawfully be excluded.</p>
       </section>
       <section>
         <h2>6. Privacy, changes and contact</h2>
-        <p>Our <a href="/privacy">Privacy Policy</a> explains how we handle your information and how to request account deletion. We may update these terms as the service develops; the latest version will be available here. For support, use the student ticket facility or the application support email displayed during Google consent.</p>
+        <p>Our <a href="/privacy">Privacy Policy</a> explains how we handle your information and how to request account deletion. We may update these terms as the service develops; the latest version will be available here. For support, use the student ticket facility or your campus student representatives.</p>
       </section>
     </LegalPage>
   );

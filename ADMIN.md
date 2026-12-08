@@ -16,6 +16,8 @@ Project: `ikqaqqxsobztnpqpdpyw` (Institutions).
 
 The configuration and templates in `supabase/` are versioned for local development/reference; apply the hosted settings in the Supabase Dashboard under Authentication → URL Configuration and Email Templates. Password sign-in does not send a magic-link email. Do not replay the legacy migrations on the new project.
 
-## Google sign-in
+## Institutional email restriction
 
-Google OAuth is managed by Supabase. Configure the Google provider in Supabase Auth and register `https://ikqaqqxsobztnpqpdpyw.supabase.co/auth/v1/callback` as the Google OAuth callback. The application redirects back to the canonical Site URL. New Google users choose their campus once after verified authentication; returning users retain their existing protected campus metadata. Administrators may sign in via Google on the home page and open `/admin` if their account already has the admin flag. No Google client secret is exposed to Vercel or the browser.
+New student accounts require verified `@ufh.ac.za` email and password. The database enforces the exact domain, denies OAuth sessions, and preserves existing records for blocked accounts. Disable Google on the hosted Supabase Auth Providers page; the local configuration also disables it. Do not expose passwords or Auth credentials in Vercel or the browser.
+
+The existing authorised administrator may retain their original email only while both protected flags `ybmm_admin: true` and `ybmm_domain_exempt: true` are set. Use `/admin` to sign in. All new accounts require the institutional email domain. Do not assign this exemption to students or other users.
